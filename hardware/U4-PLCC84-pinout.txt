@@ -1,0 +1,278 @@
+U4 ATF1508AS-10JU84 (PLCC-84) pinout - PDP11V23-02 Rev 03 (locked)
+Active-low signals are marked /NAME (declared !NAME in the PLD).
+Power/ground pins are the standard ATF1508 PLCC-84 assignment - check against the datasheet.
+
+  1  /STRB
+  2  /ALE
+  3  VCC
+  4  /CONT
+  5  /SCTL
+  6  DALOE
+  7  GND
+  8  /BBS7
+  9  DV
+ 10  SAB
+ 11  /TOYCE
+ 12  /ABORT
+ 13  VCC
+ 14  TDI (JTAG)
+ 15  /OEDAL
+ 16  OEBUS
+ 17  INIT
+ 18  ODT
+ 19  GND
+ 20  MEMCE
+ 21  /BDIN
+ 22  /BDOUT
+ 23  TMS (JTAG)
+ 24  DAL6
+ 25  /LB
+ 26  VCC
+ 27  /UB
+ 28  DAL7
+ 29  DAL4
+ 30  DAL0
+ 31  /WE
+ 32  GND
+ 33  /ONBIRQ
+ 34  DAL1
+ 35  /BWTBT
+ 36  /ROM
+ 37  /CON
+ 38  VCC
+ 39  /SLU
+ 40  DAL11
+ 41  /OEX
+ 42  GND
+ 43  VCC
+ 44  /BRPLY
+ 45  /BIAKO
+ 46  LE
+ 47  GND
+ 48  /OE
+ 49  DAL5
+ 50  EVENT
+ 51  /BDMGO
+ 52  DAL2
+ 53  VCC
+ 54  /BUFCTL
+ 55  /BSYNC
+ 56  DAL3
+ 57  DAL8
+ 58  DAL9
+ 59  GND
+ 60  DAL12
+ 61  DAL10
+ 62  TCK (JTAG)
+ 63  AIO0
+ 64  AIO1
+ 65  AIO2
+ 66  VCC
+ 67  AIO3
+ 68  BPOK
+ 69  /MAP
+ 70  /CLOCK
+ 71  TDO (JTAG)
+ 72  GND
+ 73  RCVIRQA
+ 74  XMTIRQA
+ 75  RCVIRQC
+ 76  /BSACK
+ 77  BS0
+ 78  VCC
+ 79  BS1
+ 80  NC (spare I/O)
+ 81  XMTIRQC
+ 82  GND
+ 83  CLK
+ 84  NC (spare input)
+
+
+U4 ATF1508AS-10JU84 (PLCC-84) pinout - PDP11V23-02 Rev 03 (locked)
+Old part: ATF1508AS-10AU100 (TQFP-100), PDP11V23-01 Rev 02
+Active-low signals are marked /NAME (declared !NAME in the PLD).
+Power/ground pins are the standard ATF1508 PLCC-84 assignment - check against the datasheet.
+
+TABLE 1 - by NEW (PLCC-84) pin
+
+New  Signal      Old   Notes
+pin              pin
+---  ----------  ----  ------------------------------------------------
+  1  /STRB         89
+  2  /ALE          90
+  3  VCC               power
+  4  /CONT         79
+  5  /SCTL         88
+  6  DALOE             NEW output; drives 74HC126 enables for DAL13..15
+  7  GND               ground
+  8  /BBS7         72
+  9  DV            97
+ 10  SAB           81
+ 11  /TOYCE        33  DS1315 D/Q now on DAL8 directly
+ 12  /ABORT        55
+ 13  VCC               power
+ 14  TDI            4  JTAG
+ 15  /OEDAL        94
+ 16  OEBUS         80  also drives 74HC126 enable for BA21 (new load)
+ 17  INIT          30  also drives 74LS38 for /BINIT (new load)
+ 18  ODT           32
+ 19  GND               ground
+ 20  MEMCE         83  was CEL; now goes to 74HC138 G1 only
+ 21  /BDIN         64
+ 22  /BDOUT        67
+ 23  TMS           15  JTAG
+ 24  DAL6          22
+ 25  /LB           98
+ 26  VCC               power
+ 27  /UB           84
+ 28  DAL7          21
+ 29  DAL4         100
+ 30  DAL0          19
+ 31  /WE            1
+ 32  GND               ground
+ 33  /ONBIRQ       47  was IRQ0 (to DCJ11); now goes to 74HC00 NAND input, gate output drives DCJ11 IRQ0
+ 34  DAL1           6
+ 35  /BWTBT        70
+ 36  /ROM           9
+ 37  /CON          24
+ 38  VCC               power
+ 39  /SLU          23
+ 40  DAL11         14
+ 41  /OEX          76
+ 42  GND               ground
+ 43  VCC               power
+ 44  /BRPLY        63
+ 45  /BIAKO        71
+ 46  LE            75
+ 47  GND               ground
+ 48  /OE            7
+ 49  DAL5          99
+ 50  EVENT         45
+ 51  /BDMGO        69
+ 52  DAL2           5
+ 53  VCC               power
+ 54  /BUFCTL       96
+ 55  /BSYNC        65
+ 56  DAL3           2
+ 57  DAL8          20  also connects to DS1315 D and Q (new)
+ 58  DAL9          17
+ 59  GND               ground
+ 60  DAL12         13
+ 61  DAL10         16
+ 62  TCK           62  JTAG
+ 63  AIO0          37
+ 64  AIO1          40
+ 65  AIO2          41
+ 66  VCC               power
+ 67  AIO3          42
+ 68  BPOK          77
+ 69  /MAP          54
+ 70  /CLOCK        36
+ 71  TDO           73  JTAG
+ 72  GND               ground
+ 73  RCVIRQA       29
+ 74  XMTIRQA       28
+ 75  RCVIRQC       25
+ 76  /BSACK        58
+ 77  BS0           52
+ 78  VCC               power
+ 79  BS1           53
+ 80  NC                spare I/O, leave unconnected
+ 81  XMTIRQC       27
+ 82  GND               ground
+ 83  CLK           87
+ 84  NC                spare dedicated input, leave unconnected
+
+Old power pins (TQFP-100): VCCIO 3,18,34,51,66,82; VCCINT 39,91; GND 11,26,38,43,59,74,86,95
+New power pins (PLCC-84):  VCC 3,13,26,38,43,53,66,78; GND 7,19,32,42,47,59,72,82
+
+TABLE 2 - by OLD (TQFP-100) pin, for working through the old symbol
+
+Old  Signal      New   Notes
+pin              pin
+---  ----------  ----  ------------------------------------------------
+  1  /WE           31
+  2  DAL3          56
+  4  TDI           14  JTAG
+  5  DAL2          52
+  6  DAL1          34
+  7  /OE           48
+  8  DAL15         --  REMOVED - DAL15 driven by 74HC126
+  9  /ROM          36
+ 10  DAL14         --  REMOVED - DAL14 driven by 74HC126
+ 12  DAL13         --  REMOVED - DAL13 driven by 74HC126
+ 13  DAL12         60
+ 14  DAL11         40
+ 15  TMS           23  JTAG
+ 16  DAL10         61
+ 17  DAL9          58
+ 19  DAL0          30
+ 20  DAL8          57  also connects to DS1315 D and Q (new)
+ 21  DAL7          28
+ 22  DAL6          24
+ 23  /SLU          39
+ 24  /CON          37
+ 25  RCVIRQC       75
+ 27  XMTIRQC       81
+ 28  XMTIRQA       74
+ 29  RCVIRQA       73
+ 30  INIT          17  also drives 74LS38 for /BINIT (new load)
+ 31  BRKIRQC       --  REMOVED - DC319 BRK_IRQ goes to HALT jumper
+ 32  ODT           18
+ 33  /TOYCE        11  DS1315 D/Q now on DAL8 directly
+ 35  TOYD          --  REMOVED - DS1315 D/Q go to DAL8
+ 36  /CLOCK        70
+ 37  AIO0          63
+ 40  AIO1          64
+ 41  AIO2          65
+ 42  AIO3          67
+ 44  PWRF          --  REMOVED - DCJ11 /PWRF gets 1k pull-up to VCC
+ 45  EVENT         50
+ 46  HALT          --  REMOVED - DCJ11 HALT to jumper (DC319 BRK_IRQ or GND)
+ 47  IRQ0          33  now ONBIRQ: was IRQ0 (to DCJ11); now goes to 74HC00 NAND input, gate output drives DCJ11 IRQ0
+ 48  IRQ1          --  REMOVED - DCJ11 IRQ1 driven by 74HC00 (NAND of /BIRQ5)
+ 50  /BIRQ5        --  REMOVED - /BIRQ5 goes to 74HC00 inputs
+ 52  BS0           77
+ 53  BS1           79
+ 54  /MAP          69
+ 55  /ABORT        12
+ 56  DAL21         --  REMOVED - DAL21 goes to U16 D2 (A21 latch)
+ 57  /MISS         --  REMOVED - DCJ11 /MISS gets 1k pull-up to VCC
+ 58  /BSACK        76
+ 60  /BINIT        --  REMOVED - /BINIT driven by 74LS38 from INIT
+ 61  /BIRQ4        --  REMOVED - /BIRQ4 goes to 74HC00 (with /ONBIRQ)
+ 62  TCK           62  JTAG
+ 63  /BRPLY        44
+ 64  /BDIN         21
+ 65  /BSYNC        55
+ 67  /BDOUT        22
+ 68  /PFO          --  REMOVED - net deleted with MAX807
+ 69  /BDMGO        51
+ 70  /BWTBT        35
+ 71  /BIAKO        45
+ 72  /BBS7          8
+ 73  TDO           71  JTAG
+ 75  LE            46
+ 76  /OEX          41
+ 77  BPOK          68
+ 78  BATTOK        --  REMOVED - net deleted with MAX807
+ 79  /CONT          4
+ 80  OEBUS         16  also drives 74HC126 enable for BA21 (new load)
+ 81  SAB           10
+ 83  CEL           20  now MEMCE: was CEL; now goes to 74HC138 G1 only
+ 84  /UB           27
+ 87  CLK           83
+ 88  /SCTL          5
+ 89  /STRB          1
+ 90  /ALE           2
+ 92  CEU           --  REMOVED - single MEMCE replaces CEL/CEU
+ 93  BA21          --  REMOVED - BA21 driven by 74HC126, also to U13 D5
+ 94  /OEDAL        15
+ 96  /BUFCTL       54
+ 97  DV             9
+ 98  /LB           25
+ 99  DAL5          49
+100  DAL4          29
+
+Unused on old part (no connection): TQFP pins 49, 85 - nothing to move.
+New signal with no old pin: DALOE (new pin 6).

@@ -1,0 +1,138 @@
+
+(rules PCB PDP-11-CPU-V2-3
+  (snap_angle 
+    fortyfive_degree
+  )
+  (autoroute_settings
+    (fanout off)
+    (autoroute on)
+    (postroute on)
+    (vias on)
+    (via_costs 50)
+    (plane_via_costs 5)
+    (start_ripup_costs 100)
+    (start_pass_no 12)
+    (layer_rule "F.Cu"
+      (active on)
+      (preferred_direction vertical)
+      (preferred_direction_trace_costs 1.0)
+      (against_preferred_direction_trace_costs 2.2)
+    )
+    (layer_rule "B.Cu"
+      (active on)
+      (preferred_direction horizontal)
+      (preferred_direction_trace_costs 1.0)
+      (against_preferred_direction_trace_costs 1.8)
+    )
+  )
+  (rule
+    (width 200.0)
+    (clear 200.0)
+    (clear 100.0 (type smd_to_turn_gap))
+    (clear 50.0 (type "smd"-"smd"))
+  )
+  (padstack "Via[0-1]_600:300_um"
+    (shape
+      (circle "F.Cu" 600.0 0.0 0.0)
+    )
+    (shape
+      (circle "B.Cu" 600.0 0.0 0.0)
+    )
+    (attach off)
+  )
+  (padstack "Via[0-1]_900:450_um"
+    (shape
+      (circle "F.Cu" 900.0 0.0 0.0)
+    )
+    (shape
+      (circle "B.Cu" 900.0 0.0 0.0)
+    )
+    (attach off)
+  )
+  (via 
+    "Via[0-1]_600:300_um" "Via[0-1]_600:300_um" "default"
+  )
+  (via 
+    "Via[0-1]_900:450_um" "Via[0-1]_900:450_um" "default"
+  )
+  (via 
+    "Via[0-1]_600:300_um-kicad_default" "Via[0-1]_600:300_um" "kicad_default"
+  )
+  (via 
+    "Via[0-1]_900:450_um-kicad_default" "Via[0-1]_900:450_um" "kicad_default"
+  )
+  (via 
+    "Via[0-1]_600:300_um-VDD,Default" "Via[0-1]_600:300_um" "VDD,Default"
+  )
+  (via 
+    "Via[0-1]_900:450_um-VDD,Default" "Via[0-1]_900:450_um" "VDD,Default"
+  )
+  (via_rule
+    "default" "Via[0-1]_600:300_um"
+  )
+  (via_rule
+    "kicad_default" "Via[0-1]_600:300_um-kicad_default"
+  )
+  (via_rule
+    "VDD,Default" "Via[0-1]_900:450_um-VDD,Default"
+  )
+  (class "default"
+    (clearance_class "default")
+    (via_rule "default")
+    (rule
+      (width 200.0)
+    )
+    (circuit 
+      (use_layer F.Cu B.Cu)
+    )
+  )
+  (class "kicad_default"
+    "/BPOK" "/LE" "/SAB" "/OEBUS" "/DAL6" "/DAL11" "/DAL14" "/DAL10"
+    "/DAL9" "/DAL13" "/DAL12" "/DAL15" "/QBUS/BA15" "/QBUS/BA12" "/QBUS/BA13" "/QBUS/BA9"
+    "/QBUS/BA10" "/QBUS/BA14" "/QBUS/BA11" "/QBUS/BA6" "/~{OEDAL}" "/Memory/A13" "/Memory/A8" "/Memory/A7"
+    "/Memory/A6" "/Memory/A5" "/Memory/A4" "/Memory/A3" "/A2" "/A1" "/DAL0" "/DAL1"
+    "/DAL2" "/DAL3" "/DAL4" "/DAL5" "/DAL7" "/~{ROM}" "/Memory/A11" "/~{OE}"
+    "/Memory/A12" "/Memory/A10" "/Memory/A9" "/~{WE}" "Net-(D1-K)" "Net-(U3-~{TEST1})" "/CPU/AIO0" "/CPU/AIO1"
+    "/CPU/AIO2" "/CPU/AIO3" "/CPU/~{FPE}" "/CPU/~{EVENT}" "/CPU/HALT" "/CPU/IRQ0" "/CPU/IRQ1" "/CPU/IRQ2"
+    "/CPU/IRQ3" "/CPU/~{PARITIY}" "/CPU/BS0" "/CPU/BS1" "/CPU/~{MAP}" "/CPU/~{ABORT}" "/DAL21" "/DAL20"
+    "/DAL19" "/DAL18" "/DAL17" "/DAL16" "/~{BDMR}" "unconnected-(U3-~{PRDC}-Pad29)" "unconnected-(U3-Pad30)" "Net-(U3-~{TEST2})"
+    "/CPU/~{CONT}" "/~{INIT}" "/CPU/CLK" "unconnected-(U3-CLK-Pad35)" "Net-(U3-XTALI)" "Net-(U3-XTALO)" "/CPU/~{SCTL}" "/CPU/~{STRB}"
+    "/CPU/~{ALE}" "/CPU/~{BUFCTL}" "/CPU/DV" "/~{CON}" "/INIT" "unconnected-(U7-RTCLK800-Pad25)" "/RCVIRQC" "/UART/RXC"
+    "/XMTIRQC" "/UART/TXC" "/UART/BRS0C" "/UART/CLKB" "/BRKIRQC" "unconnected-(U7-RTCLK77-Pad34)" "/UART/50HZ" "/UART/60HZ"
+    "/UART/BRS1C" "/UART/BRS2C" "/MR" "/CPU/TCK" "/CPU/TDO" "/CPU/TMS" "unconnected-(J3-~{SRST}-Pad6)" "unconnected-(J3-VCC-Pad7)"
+    "unconnected-(J3-~{TRST}-Pad8)" "/CPU/TDI" "/~{BRPLY}" "/UART/MCLK" "unconnected-(U17-Q2-Pad8)" "unconnected-(U17-Q1-Pad9)" "/~{BDIN}" "/~{BINIT}"
+    "/TOY/BAT1" "/QBUS/BA2" "/QBUS/BA4" "/QBUS/BA5" "/QBUS/BA19" "/~{BDMGO}" "/~{BIRQ4}" "/VBAT"
+    "/~{BIRQ5}" "/~{BBS7}" "/~{BSACK}" "/QBUS/BA0" "/QBUS/BA3" "/QBUS/BA1" "/QBUS/BA8" "/QBUS/BA7"
+    "/QBUS/BA16" "/QBUS/BA17" "/QBUS/BA18" "/~{BWTBT}" "/~{BIAKO}" "/BA21" "/~{BEVENT}" "/~{BDOUT}"
+    "/QBUS/BA20" "/~{BSYNC}" "Net-(D2-K)" "/TOY/X1" "/TOY/X2" "/TOYD" "/TOY/~{CEO}" "/~{TOYCE}"
+    "/TOY/VCCO" "/~{UB}" "/~{LB}" "/Memory/A14" "/Memory/A15" "/A18" "/A20" "/A17"
+    "/A16" "/A19" "/CPU/~{ODT}" "/~{OEX}" "unconnected-(U16-Q1-Pad18)" "unconnected-(U16-Q0-Pad19)" "/~{SLU}" "/XMTIRQA"
+    "/RCVIRQA" "/CPU/~{CLOCK}" "/UART/TXA" "/UART/RXA" "Net-(J13-Pin_7)" "Net-(J13-Pin_8)" "unconnected-(U19-Q7-Pad12)" "unconnected-(U8-RTCLK800-Pad25)"
+    "/UART/BRS0A" "unconnected-(U8-BRK_IRQ-Pad33)" "unconnected-(U8-RTCLK77-Pad34)" "unconnected-(U8-RTCLK50-Pad35)" "unconnected-(U8-RTCLK60-Pad36)" "/UART/BRS1A" "/UART/BRS2A" "unconnected-(U13-Q7-Pad12)"
+    "unconnected-(U13-Q6-Pad13)" "/~{LTC}" "unconnected-(P14-Pad12)" "unconnected-(P14-Pad1)" "unconnected-(P14-Pad2)" "unconnected-(P14-Pad13)" "unconnected-(P14-Pad3)" "Net-(U3-~{PRWF})"
+    "Net-(U3-~{MISS})" "unconnected-(U1-NC-Pad1)" "unconnected-(U1-NC-Pad26)" "unconnected-(U2-NC-Pad1)" "unconnected-(U2-NC-Pad26)" "Net-(U4-CE#)" "/CPU/DALOE" "unconnected-(U5-I{slash}O-Pad80)"
+    "unconnected-(U5-INPUT{slash}OE1-Pad84)" "/MEMCE" "/CPU/~{ONBIRQ}" "/A21" "unconnected-(U20-Pad8)" "unconnected-(U20-Pad11)" "unconnected-(U21-Pad11)" "unconnected-(U21-Pad8)"
+    "/Memory/BANK0" "unconnected-(U23-~{Y5}-Pad10)" "/Memory/BANK1" "/Memory/BANK2" "unconnected-(U23-~{Y6}-Pad9)" "unconnected-(U23-~{Y4}-Pad11)" "unconnected-(U23-~{Y7}-Pad7)" "/Memory/BANK3"
+    "Net-(U24-CE#)" "Net-(U25-CE#)" "Net-(U26-CE#)" "Net-(U27-CE#)" "Net-(U28-CE#)" "Net-(U29-CE#)" "Net-(U30-CE#)" "unconnected-(U34B-~-Pad4)"
+    "unconnected-(U34C-~-Pad6)" "unconnected-(U34E-~-Pad10)" "unconnected-(U34A-~-Pad2)" "unconnected-(U34F-~-Pad12)"
+    (clearance_class "kicad_default")
+    (via_rule "kicad_default")
+    (rule
+      (width 200.0)
+    )
+    (circuit 
+      (use_layer F.Cu B.Cu)
+    )
+  )
+  (class "VDD,Default"
+    "VCC" "GND" "VDD"
+    (clearance_class "VDD,Default")
+    (via_rule "VDD,Default")
+    (rule
+      (width 750.0)
+    )
+    (circuit 
+      (use_layer F.Cu B.Cu)
+    )
+  )
+)
