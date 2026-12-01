@@ -12182,34 +12182,34 @@
 			)
 		)
 		(pin "10"
-			(uuid "bd33f0ac-61f4-4672-8ce7-3a3e5ee3bb52")
+			(uuid "bd33f0ac-61f4-4672-8ce7-3a3e5ee3bb53")
 		)
 		(pin "1"
-			(uuid "0586f1e3-4181-40ac-a820-e4d51a3e95d3")
+			(uuid "0586f1e3-4181-40ac-a820-e4d51a3e95d4")
 		)
 		(pin "7"
-			(uuid "2419415e-c9af-4cac-9caa-2c37499558e7")
+			(uuid "2419415e-c9af-4cac-9caa-2c37499558e8")
 		)
 		(pin "5"
 			(uuid "e83ab846-354f-4072-8fb5-609375396c84")
 		)
 		(pin "3"
-			(uuid "bfe2b5f9-a8f1-41e1-87a6-c78d1f3409c6")
+			(uuid "bfe2b5f9-a8f1-41e1-87a6-c78d1f3409c7")
 		)
 		(pin "2"
-			(uuid "43b01401-5ce4-43f6-bb81-c346c52505ac")
+			(uuid "43b01401-5ce4-43f6-bb81-c346c52505ad")
 		)
 		(pin "9"
-			(uuid "cc192398-a2b2-43a3-a913-76bb801842ac")
+			(uuid "cc192398-a2b2-43a3-a913-76bb801842ad")
 		)
 		(pin "12"
-			(uuid "61456ed0-4a18-4a48-a6d1-7cc5835abcf2")
+			(uuid "61456ed0-4a18-4a48-a6d1-7cc5835abcf3")
 		)
 		(pin "8"
-			(uuid "f83c8a45-9c00-462d-a2d5-72da5b53adab")
+			(uuid "f83c8a45-9c00-462d-a2d5-72da5b53adac")
 		)
 		(pin "13"
-			(uuid "402220a0-ac2e-4ceb-addc-df0406c36360")
+			(uuid "402220a0-ac2e-4ceb-addc-df0406c36361")
 		)
 		(pin "4"
 			(uuid "4dd40999-35f1-4920-87e4-5d639d4409f3")
@@ -12218,10 +12218,10 @@
 			(uuid "450cee47-41b1-4adb-ba0c-bb8378ed197c")
 		)
 		(pin "14"
-			(uuid "470d86c8-c81c-4fa9-9025-ef0c897131be")
+			(uuid "470d86c8-c81c-4fa9-9025-ef0c897131bf")
 		)
 		(pin "11"
-			(uuid "a8c0eadd-b3dd-4dbc-a2eb-f9c713992970")
+			(uuid "a8c0eadd-b3dd-4dbc-a2eb-f9c713992971")
 		)
 		(instances
 			(project "PDP-11-CPU-V2-3"
@@ -12628,46 +12628,46 @@
 			)
 		)
 		(pin "6"
-			(uuid "1d948420-bfd9-4491-a879-282811a1b517")
+			(uuid "1d948420-bfd9-4491-a879-282811a1b518")
 		)
 		(pin "1"
-			(uuid "1a1e9256-880b-44f8-b022-ef202ac6a2e3")
+			(uuid "1a1e9256-880b-44f8-b022-ef202ac6a2e4")
 		)
 		(pin "2"
-			(uuid "3049cbca-691c-4f4a-8f36-c77cf1b685f3")
+			(uuid "3049cbca-691c-4f4a-8f36-c77cf1b685f4")
 		)
 		(pin "3"
-			(uuid "f0f95fdc-b43c-4ba4-a92d-1834bb8f2b40")
+			(uuid "f0f95fdc-b43c-4ba4-a92d-1834bb8f2b41")
 		)
 		(pin "4"
-			(uuid "77997389-df3a-4fd7-a4ce-c3a839c21658")
+			(uuid "77997389-df3a-4fd7-a4ce-c3a839c21659")
 		)
 		(pin "5"
-			(uuid "05c00d6b-4c05-49b0-a5ff-d70da4751a3d")
+			(uuid "05c00d6b-4c05-49b0-a5ff-d70da4751a3e")
 		)
 		(pin "8"
-			(uuid "190c5d45-e25a-481f-a78d-8dbdf83b79f0")
+			(uuid "190c5d45-e25a-481f-a78d-8dbdf83b79f1")
 		)
 		(pin "9"
-			(uuid "3ac181f9-ca7d-4615-889b-474be17cf6ba")
+			(uuid "3ac181f9-ca7d-4615-889b-474be17cf6bb")
 		)
 		(pin "12"
-			(uuid "9efde563-e782-4a58-aff7-c90cd143555a")
+			(uuid "9efde563-e782-4a58-aff7-c90cd143555b")
 		)
 		(pin "14"
-			(uuid "2ea2be6f-79d7-4a38-81f6-7d4fe6baec44")
+			(uuid "2ea2be6f-79d7-4a38-81f6-7d4fe6baec45")
 		)
 		(pin "13"
-			(uuid "471146dd-4b8b-4beb-8549-6d7958e6f579")
+			(uuid "471146dd-4b8b-4beb-8549-6d7958e6f57a")
 		)
 		(pin "7"
-			(uuid "eb860b17-ae95-40d8-b2a6-e02fb4b64d07")
+			(uuid "eb860b17-ae95-40d8-b2a6-e02fb4b64d08")
 		)
 		(pin "10"
-			(uuid "1843ef94-e8e9-4d84-93d1-747627df9e73")
+			(uuid "1843ef94-e8e9-4d84-93d1-747627df9e74")
 		)
 		(pin "11"
-			(uuid "2c8628ce-6bba-4faf-85ca-451a638a7923")
+			(uuid "2c8628ce-6bba-4faf-85ca-451a638a7924")
 		)
 		(instances
 			(project "PDP-11-CPU-V2-3"
@@ -14197,46 +14197,46 @@
 			)
 		)
 		(pin "8"
-			(uuid "56214cd6-6658-47ab-8fcf-fee8ae4e3c63")
+			(uuid "56214cd6-6658-47ab-8fcf-fee8ae4e3c64")
 		)
 		(pin "1"
-			(uuid "ed7f711f-a708-4a1b-b2b6-8a96e7b94f39")
+			(uuid "ed7f711f-a708-4a1b-b2b6-8a96e7b94f3a")
 		)
 		(pin "5"
-			(uuid "cfb2c672-ceac-4c8a-bc49-0cbc5378eb36")
+			(uuid "cfb2c672-ceac-4c8a-bc49-0cbc5378eb37")
 		)
 		(pin "6"
-			(uuid "7a385142-de1c-4d90-b86d-d2e54d5533bc")
+			(uuid "7a385142-de1c-4d90-b86d-d2e54d5533bd")
 		)
 		(pin "2"
-			(uuid "67146c43-6bb9-4e2c-b216-18535e8d664a")
+			(uuid "67146c43-6bb9-4e2c-b216-18535e8d664b")
 		)
 		(pin "3"
-			(uuid "600bcdad-ba20-45f8-98c6-944ee1aa0cf1")
+			(uuid "600bcdad-ba20-45f8-98c6-944ee1aa0cf2")
 		)
 		(pin "4"
-			(uuid "085e8db4-6828-4548-8138-38742e7cf9d8")
+			(uuid "085e8db4-6828-4548-8138-38742e7cf9d9")
 		)
 		(pin "9"
-			(uuid "db8a128c-d26e-409b-a3bb-b5a7ffbac882")
+			(uuid "db8a128c-d26e-409b-a3bb-b5a7ffbac883")
 		)
 		(pin "13"
-			(uuid "5c2ddf7f-204e-4c4a-a783-1b1f30f01131")
+			(uuid "5c2ddf7f-204e-4c4a-a783-1b1f30f01132")
 		)
 		(pin "10"
-			(uuid "30c25962-7e9c-4176-8377-18c3ac81076f")
+			(uuid "30c25962-7e9c-4176-8377-18c3ac810770")
 		)
 		(pin "11"
-			(uuid "2f5ce0c4-583b-428b-abbd-e69a1af7f9f2")
+			(uuid "2f5ce0c4-583b-428b-abbd-e69a1af7f9f3")
 		)
 		(pin "12"
-			(uuid "55cafbd1-1faa-4039-985b-233a530bcc9b")
+			(uuid "55cafbd1-1faa-4039-985b-233a530bcc9c")
 		)
 		(pin "7"
-			(uuid "6453d688-0b8f-40bc-9313-7c44505384a2")
+			(uuid "6453d688-0b8f-40bc-9313-7c44505384a3")
 		)
 		(pin "14"
-			(uuid "064e9705-a079-4ade-ba6f-d2f44fd9c877")
+			(uuid "064e9705-a079-4ade-ba6f-d2f44fd9c878")
 		)
 		(instances
 			(project "PDP-11-CPU-V2-3"
@@ -14982,46 +14982,46 @@
 			)
 		)
 		(pin "6"
-			(uuid "1d948420-bfd9-4491-a879-282811a1b517")
+			(uuid "1d948420-bfd9-4491-a879-282811a1b519")
 		)
 		(pin "1"
-			(uuid "1a1e9256-880b-44f8-b022-ef202ac6a2e3")
+			(uuid "1a1e9256-880b-44f8-b022-ef202ac6a2e5")
 		)
 		(pin "2"
-			(uuid "3049cbca-691c-4f4a-8f36-c77cf1b685f3")
+			(uuid "3049cbca-691c-4f4a-8f36-c77cf1b685f5")
 		)
 		(pin "3"
-			(uuid "f0f95fdc-b43c-4ba4-a92d-1834bb8f2b40")
+			(uuid "f0f95fdc-b43c-4ba4-a92d-1834bb8f2b42")
 		)
 		(pin "4"
-			(uuid "77997389-df3a-4fd7-a4ce-c3a839c21658")
+			(uuid "77997389-df3a-4fd7-a4ce-c3a839c2165a")
 		)
 		(pin "5"
-			(uuid "05c00d6b-4c05-49b0-a5ff-d70da4751a3d")
+			(uuid "05c00d6b-4c05-49b0-a5ff-d70da4751a3f")
 		)
 		(pin "8"
-			(uuid "190c5d45-e25a-481f-a78d-8dbdf83b79f0")
+			(uuid "190c5d45-e25a-481f-a78d-8dbdf83b79f2")
 		)
 		(pin "9"
-			(uuid "3ac181f9-ca7d-4615-889b-474be17cf6ba")
+			(uuid "3ac181f9-ca7d-4615-889b-474be17cf6bc")
 		)
 		(pin "12"
-			(uuid "9efde563-e782-4a58-aff7-c90cd143555a")
+			(uuid "9efde563-e782-4a58-aff7-c90cd143555c")
 		)
 		(pin "14"
-			(uuid "2ea2be6f-79d7-4a38-81f6-7d4fe6baec44")
+			(uuid "2ea2be6f-79d7-4a38-81f6-7d4fe6baec46")
 		)
 		(pin "13"
-			(uuid "471146dd-4b8b-4beb-8549-6d7958e6f579")
+			(uuid "471146dd-4b8b-4beb-8549-6d7958e6f57b")
 		)
 		(pin "7"
-			(uuid "eb860b17-ae95-40d8-b2a6-e02fb4b64d07")
+			(uuid "eb860b17-ae95-40d8-b2a6-e02fb4b64d09")
 		)
 		(pin "10"
-			(uuid "1843ef94-e8e9-4d84-93d1-747627df9e73")
+			(uuid "1843ef94-e8e9-4d84-93d1-747627df9e75")
 		)
 		(pin "11"
-			(uuid "2c8628ce-6bba-4faf-85ca-451a638a7923")
+			(uuid "2c8628ce-6bba-4faf-85ca-451a638a7925")
 		)
 		(instances
 			(project "PDP-11-CPU-V2-3"
@@ -15339,46 +15339,46 @@
 			)
 		)
 		(pin "6"
-			(uuid "1d948420-bfd9-4491-a879-282811a1b517")
+			(uuid "1d948420-bfd9-4491-a879-282811a1b51a")
 		)
 		(pin "1"
-			(uuid "1a1e9256-880b-44f8-b022-ef202ac6a2e3")
+			(uuid "1a1e9256-880b-44f8-b022-ef202ac6a2e6")
 		)
 		(pin "2"
-			(uuid "3049cbca-691c-4f4a-8f36-c77cf1b685f3")
+			(uuid "3049cbca-691c-4f4a-8f36-c77cf1b685f6")
 		)
 		(pin "3"
-			(uuid "f0f95fdc-b43c-4ba4-a92d-1834bb8f2b40")
+			(uuid "f0f95fdc-b43c-4ba4-a92d-1834bb8f2b43")
 		)
 		(pin "4"
-			(uuid "77997389-df3a-4fd7-a4ce-c3a839c21658")
+			(uuid "77997389-df3a-4fd7-a4ce-c3a839c2165b")
 		)
 		(pin "5"
-			(uuid "05c00d6b-4c05-49b0-a5ff-d70da4751a3d")
+			(uuid "05c00d6b-4c05-49b0-a5ff-d70da4751a40")
 		)
 		(pin "8"
-			(uuid "190c5d45-e25a-481f-a78d-8dbdf83b79f0")
+			(uuid "190c5d45-e25a-481f-a78d-8dbdf83b79f3")
 		)
 		(pin "9"
-			(uuid "3ac181f9-ca7d-4615-889b-474be17cf6ba")
+			(uuid "3ac181f9-ca7d-4615-889b-474be17cf6bd")
 		)
 		(pin "12"
-			(uuid "9efde563-e782-4a58-aff7-c90cd143555a")
+			(uuid "9efde563-e782-4a58-aff7-c90cd143555d")
 		)
 		(pin "14"
-			(uuid "2ea2be6f-79d7-4a38-81f6-7d4fe6baec44")
+			(uuid "2ea2be6f-79d7-4a38-81f6-7d4fe6baec47")
 		)
 		(pin "13"
-			(uuid "471146dd-4b8b-4beb-8549-6d7958e6f579")
+			(uuid "471146dd-4b8b-4beb-8549-6d7958e6f57c")
 		)
 		(pin "7"
-			(uuid "eb860b17-ae95-40d8-b2a6-e02fb4b64d07")
+			(uuid "eb860b17-ae95-40d8-b2a6-e02fb4b64d0a")
 		)
 		(pin "10"
-			(uuid "1843ef94-e8e9-4d84-93d1-747627df9e73")
+			(uuid "1843ef94-e8e9-4d84-93d1-747627df9e76")
 		)
 		(pin "11"
-			(uuid "2c8628ce-6bba-4faf-85ca-451a638a7923")
+			(uuid "2c8628ce-6bba-4faf-85ca-451a638a7926")
 		)
 		(instances
 			(project "PDP-11-CPU-V2-3"

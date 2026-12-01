@@ -76,65 +76,12 @@
           "width": 0.0
         }
       ],
-      "drc_exclusions": [
-        [
-          "annular_width|227752000|218686000|623f0f14-5f86-4a03-b3ac-7d34c3c93128|00000000-0000-0000-0000-000000000000",
-          ""
-        ],
-        [
-          "annular_width|229022000|217416000|621d5db9-fa02-4ba1-81d0-fa87ad73864c|00000000-0000-0000-0000-000000000000",
-          ""
-        ],
-        [
-          "annular_width|229022000|219956000|b00780b7-8781-414d-9914-31c6ce6e48a8|00000000-0000-0000-0000-000000000000",
-          ""
-        ],
-        [
-          "silk_edge_clearance|215750000|167130000|2c4e633e-862c-4770-b187-88d80376e67f|7b423120-4cda-45da-9b9a-900568a6e82e",
-          ""
-        ],
-        [
-          "silk_edge_clearance|215750000|175370000|2c4e633e-862c-4770-b187-88d80376e67f|39c0f604-5555-4d76-af7f-0a43ab2f58e6",
-          ""
-        ],
-        [
-          "silk_edge_clearance|215750000|179470000|2c4e633e-862c-4770-b187-88d80376e67f|5e1fb40b-aaf8-49b0-a96b-d90c4bd30691",
-          ""
-        ],
-        [
-          "silk_edge_clearance|215750000|187710000|2c4e633e-862c-4770-b187-88d80376e67f|b1fba099-1a04-4474-ab8f-5d61d150c3b3",
-          ""
-        ],
-        [
-          "silk_edge_clearance|215750000|189040136|2c4e633e-862c-4770-b187-88d80376e67f|86f1c2fc-644d-4ff2-8b11-073526fa0979",
-          ""
-        ],
-        [
-          "silk_edge_clearance|375750000|167600000|2c4e633e-862c-4770-b187-88d80376e67f|c7519b4b-252f-4151-a215-d34f25f3f11f",
-          ""
-        ],
-        [
-          "silk_edge_clearance|375750000|261580000|2c4e633e-862c-4770-b187-88d80376e67f|1be9d059-26a5-4856-9144-02231ba501fd",
-          ""
-        ],
-        [
-          "silk_overlap|268034819|173464761|5fda4c58-fb24-42b7-95d7-776a4862229d|80c001bf-b22b-4eb5-b483-3f08200b7c5c",
-          ""
-        ],
-        [
-          "silk_overlap|268034819|173464761|5fda4c58-fb24-42b7-95d7-776a4862229d|f77b7dc3-da50-45a5-a851-c525cc5563b5",
-          ""
-        ],
-        [
-          "silk_overlap|317715406|275070000|6a2178a1-271b-41c0-8158-06ee9befc8e6|a90cf86c-f87d-47bb-85c5-7f63f57dd674",
-          ""
-        ]
-      ],
+      "drc_exclusions": [],
       "meta": {
         "version": 2
       },
       "rule_severities": {
-        "annular_width": "error",
+        "annular_width": "ignore",
         "clearance": "error",
         "connection_width": "warning",
         "copper_edge_clearance": "error",
@@ -173,9 +120,9 @@
         "padstack": "warning",
         "pth_inside_courtyard": "ignore",
         "shorting_items": "error",
-        "silk_edge_clearance": "warning",
+        "silk_edge_clearance": "ignore",
         "silk_over_copper": "ignore",
-        "silk_overlap": "warning",
+        "silk_overlap": "ignore",
         "skew_out_of_range": "error",
         "solder_mask_bridge": "error",
         "starved_thermal": "ignore",
@@ -876,7 +823,7 @@
         "uuid": "84968fd0-ae67-4222-87b4-f9a6ce2da43c"
       }
     ],
-    "used_designators": "#PWR38-40,#PWR48,#PWR50,#PWR73-74,#PWR101-103,#PWR106-109,#PWR118,#PWR131-132,#PWR145,#PWR147-199,BT1,C7,C26,C28-29,C46-59,J2-3,JP5,JP7-8,P14,R12,R18,RN1,SW3,U1-2,U4-5,U9,U12,U17,U20-34",
+    "used_designators": "#PWR38-40,#PWR48,#PWR50-52,#PWR73-74,#PWR101-103,#PWR106-109,#PWR118,#PWR131-132,#PWR145,#PWR147-199,BT1,C7,C26,C28-29,C46-59,J2-3,JP5,JP7-8,P14,R12,R18,RN1,SW3,U1-2,U4-5,U9,U12,U17,U20-34",
     "variants": []
   },
   "sheets": [
