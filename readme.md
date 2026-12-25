@@ -68,7 +68,7 @@ The CPLD logic is unchanged apart from these changes and one fix: CONT is now as
 | Maintenance register | 177750 | — |
 | Boot ROM | 173000–173777, 165000–165777 | — |
 
-At power-up the board starts in console ODT (power-up mode 01).
+At power-up the board starts in console ODT (power-up mode 01). The boot ROM is started from there: see "Bring-up and checkout".
 
 ## Jumpers and headers
 
@@ -110,6 +110,210 @@ Program the ATF1508 in-circuit through J3, with the board powered from a bench 5
 
 - **Microchip ATDH1150USB** (or a compatible cable) with ATMISP 7: create a one-device chain (ATF1508AS, Program/Verify), select the `.jed` file, and run it.
 - **Generic JTAG adapter** (USB Blaster, FT232H) with OpenOCD: have ATMISP write an SVF file, then play it with OpenOCD's `svf` command.
+- **Xilinx Platform Cable USB II (DLC10)** with iMPACT: play the same SVF file, as described below. This method has been used to program and verify this board.
+
+#### Using a Xilinx DLC10
+
+Connect the DLC10 to J3 with its flying leads (its 2 mm ribbon cable does not fit J3). Go by the signal names printed on the lead adapter:
+
+| DLC10 lead | J3 pin |
+|---|---|
+| VREF | 4 (VCC, required) |
+| GND | 2 or 10 |
+| TCK | 1 |
+| TDO | 3 |
+| TMS | 5 |
+| TDI | 9 |
+
+Leave the other leads unconnected. The cable does not power the board. Its LED turns green when it sees the board's 5 V supply on VREF.
+
+1. If iMPACT runs in the ISE 14.7 VirtualBox VM, shut the VM down and select the **USB 2.0 (OHCI + EHCI)** controller in its USB settings. With the USB 1.1 controller the chip was detected, but programming failed partway through with `write cmd failed` errors.
+2. Start the VM, then plug in the DLC10. It disconnects and reconnects a few times while its firmware loads. `lsusb` in the VM should then show `03fd:0008`.
+3. In iMPACT, open **Boundary Scan** and run **Initialize Chain**. It should find exactly one unknown, non-Xilinx device. Cancel the prompt for a BSDL file.
+4. Set the TCK speed to 750 kHz in **Output → Cable Setup**.
+5. Select the unknown device and remove it with the red X in the toolbar.
+6. Right-click the empty area, choose **Add Xilinx Device**, and select `CPLD source/PDP11V23.SVF`.
+7. Right-click the SVF and choose **Execute XSVF/SVF**. The file erases, programs and verifies the chip, and must end with `Play svf succeeded`. The delays in the file alone take 12 seconds, and a good run took 18.
+
+If the CPLD source changes, export a new SVF from the new `.jed` file with ATMISP 7 first.
+
+| Problem | Likely cause |
+|---|---|
+| iMPACT reports 30 or more UNKNOWN devices | TDO reads as a constant 0: a wiring or socket fault, or a CPLD that does not respond to JTAG |
+| VirtualBox says the cable is busy, or can't attach it | Unplug the DLC10 until its LED goes dark, then plug it back in with the VM running |
+| `write cmd failed` during programming | USB connection fault: check that the VM uses the USB 2.0 controller, re-plug the cable, and run the SVF again |
+
+## Known issues (PCB v1.1.0)
+
+- **U17 (74HC93) has the wrong footprint.** The PCB has a 10-pin footprint for this 14-pin part, and its ÷8 output is not connected, so the DC319s get no baud clock. Workaround: leave U17 off the board and wire a 614.4 kHz oscillator (4.9152 MHz ÷ 8) to the net joining U7 pin 32 and U8 pin 32.
+- **The CPU can power up with its cache bypass set.** The cache control register (17777746) reads `001000` after power-on. The CPLD can't finish memory reads in that state, so every RAM location shows `?` in ODT. Clear the register once after each power-on, as described below. The boot ROM does this itself.
+
+## Bring-up and checkout
+
+Work through the steps in order: each one relies on the ones before it. All numbers are octal unless marked otherwise.
+
+You need a bench 5 V supply, a multimeter, a serial terminal (a TTL-level USB adapter will do), and an EEPROM programmer for the 28C64s. A scope helps if something goes wrong.
+
+### 1. Before the first power-up
+
+1. Program the CPLD (see above).
+2. Fit J2 on **1–2**, so that a serial break can't halt the CPU. With J2 open, the HALT input floats and programs don't run.
+3. Leave the boot ROMs (U1, U2) out. They aren't needed until step 6.
+4. Connect the terminal to the console pins of J13, and set it to the rate selected on J10:
+
+| J13 pin | Signal |
+|---|---|
+| 1, 2 | GND |
+| 3 | Console transmit (to the terminal's RX) |
+| 5 | Console receive (from the terminal's TX) |
+| 4 / 6 | Second serial line, transmit / receive |
+
+### 2. Console ODT
+
+Apply power. Check for 5 V at the chips, then look for the `@` prompt on the terminal. D1 lights as soon as power is applied, so it does not show that ODT is running.
+
+In ODT, type an address followed by `/` to read a location. Then type a new value and press Enter to change it, or press Enter alone to leave it. Press Line Feed (Ctrl-J) instead of Enter to open the next location.
+
+Read the maintenance register:
+
+```
+@17777750/000123
+```
+
+This shows that the CPU, the console and the CPLD are working.
+
+> `/` takes a full 22-bit address, so I/O page registers need the leading `17`: `17777750`, not `177750`. `G` takes a 16-bit address.
+
+### 3. Cache control register
+
+```
+@17777746/001000 0
+@17777746/000000
+```
+
+If it reads anything other than `000000`, write `0`. The value survives a reset with SW3, but not a power cycle.
+
+### 4. RAM
+
+Address bits A4 and A21 select one of four chip pairs. Write a different value to each of these addresses **first**, then read them all back:
+
+| Address | Low byte | High byte |
+|---|---|---|
+| 1000 | U4 | U27 |
+| 1020 | U24 | U28 |
+| 10001000 | U25 | U29 |
+| 10001020 | U26 | U30 |
+
+Reading a location straight after writing it proves little, because a chip that is wrongly selected can still look correct.
+
+### 5. Running a program
+
+This program prints `A` continuously. Enter it at 1000:
+
+| Address | Value |
+|---|---|
+| 1000 | 105737 |
+| 1002 | 177564 |
+| 1004 | 100375 |
+| 1006 | 112737 |
+| 1010 | 000101 |
+| 1012 | 177566 |
+| 1014 | 000771 |
+
+Start it with `1000G` and stop it with SW3. If ODT returns at once with `001000`, the HALT input is active: check J2.
+
+### 6. Boot ROM
+
+The boot ROM is in `software/bootrom`. Program the two 28C64s, selecting the exact part in the programmer software, and verify them:
+
+| Socket | File |
+|---|---|
+| U1 (low byte) | `U1-low.bin` |
+| U2 (high byte) | `U2-high.bin` |
+
+Fit them with the power off, then check in ODT:
+
+```
+@17765000/005037
+@17773000/005000
+```
+
+`017412` and `000012` mean that U1 and U2 are swapped.
+
+Start the menu:
+
+```
+@165000G
+PDP-11/Hack V2-3TH
+0-3=DU L=DL T=RAM O=ODT>
+```
+
+| Key | Action |
+|---|---|
+| `0`–`3` | Boot that DU unit (MSCP controller at 172150) |
+| `L` | Boot DL0 (RL11/RLV12 controller at 174400) |
+| `T` | RAM test |
+| `O` | Halt to ODT; the address printed is where the ROM halted. `P` returns to the menu |
+
+`173000G` boots DU0 directly. The board always starts in ODT, so one of these commands is needed after power-on.
+
+To change the ROM, edit `boot.mac` and run `perl mkrom.pl boot.mac`. It writes new `.bin` files and a listing.
+
+### 7. Full RAM test
+
+Press `T` in the menu. Each `.` is one good pass over all the RAM above the first 8 KB. Any key ends the test after the current pass. Let it run for at least 10 passes.
+
+On an error it halts to ODT. R2 to R4 then hold the test-window address, the expected value and the actual value. R1 holds the block: the physical address is R1 × 100 + (R2 − 140000).
+
+`software/memtest-cr.odt` is the same kind of test in a form that can be sent to ODT from a terminal, for use without the ROMs. Start it with `1000G`.
+
+### 8. Line clock
+
+Bit 7 of 17777546 is set by each clock tick and stays set until the register is written, so repeated `000200` readings are normal. To see the clock run, enter this at 1000 and start it with `1000G`:
+
+```
+012701 000074 005037 177546 105737 177546
+100375 077106 112737 000056 177566 000764
+```
+
+It prints a `.` every 60 (decimal) ticks: once a second with JP6 set to 60 Hz. For 50 Hz, use `000062` as the second word. Stop it with SW3.
+
+### 9. Boot without a disk controller
+
+With no disk controller fitted, press `0` in the menu:
+
+```
+0-3=DU L=DL T=RAM O=ODT> 0 no device 172150
+```
+
+The menu should then return. This shows that the CPU recovers when nothing answers on the bus, and completes the checkout of the board on its own.
+
+### 10. Boot from disk
+
+The boot ROM has been written for the [DISKEmu64 v1.1-TH](https://github.com/danwerner21/DISKEmu64-v5-1a-TH) disk emulator card. Bring that card up by following its own readme, then press `0` to boot DU0. Leave the card's own boot ROM disabled, because this board always answers at 173000–173777 itself.
+
+| Boot message | Meaning |
+|---|---|
+| ` no device <address>` | Nothing answered at the controller's address |
+| ` timeout <SA>` | The controller answered but did not finish in time (about 20 seconds) |
+| ` error <SA>` | The controller reported an error in its SA register |
+| ` status <code>` | The disk command failed with this MSCP status, for example because no disk is attached |
+| ` not bootable` | The disk was read, but block 0 holds no boot code |
+
+### Troubleshooting
+
+| Problem | Check |
+|---|---|
+| No `@` prompt | The baud clock at pin 32 of U7 (see Known issues), the J10 rate, and transmit and receive swapped at J13 |
+| `?` when reading RAM, but 17777750 reads correctly | 17777746 must be `000000` (step 3) |
+| Low bytes right, high bytes wrong | U32 (74LS32). At the `@` prompt all the RAM chip selects should be above 3 V. An output stuck low keeps one RAM chip selected all the time |
+| Low bytes wrong, high bytes right | The same check on U31 |
+| Correct in ODT, but programs stop at their first address | J2 is open: fit it on 1–2 |
+| `165000/` in ODT shows random values | That address is RAM. Use `17765000/` |
+
+### Status
+
+Steps 1 to 7 and step 9 have been completed on the first V2-3TH board. The line clock sets its bit in ODT, but a run of the step 8 program has not been recorded. Booting from disk (step 10), the second serial line and the time-of-year clock have not been tested yet.
 
 ## Bill of materials
 
@@ -133,7 +337,7 @@ Compiled from the V2-3TH Rev 1 schematic (2026-11-29). All parts are through-hol
 | 1 | U22 | 74LS126 | DIP-14 | DAL13–15 / BA21 drivers |
 | 2 | U31, U32 | 74LS32 | DIP-14 | RAM byte-lane enables |
 | 1 | U34 | 74LS14 | DIP-14 | MR reset buffer |
-| 1 | U17 | 74HC93 | DIP-14 | DC319 baud clock ÷8 |
+| 1 | U17 | 74HC93 | DIP-14 | DC319 baud clock ÷8. Wrong footprint on PCB v1.1.0, see Known issues |
 | 1 | U33 | **DS1233-5** | TO-92 | Reset supervisor (not DS1233M) |
 | 1 | U12 | LM1117T-3.3 | TO-220 | 3.3 V bus termination supply |
 
