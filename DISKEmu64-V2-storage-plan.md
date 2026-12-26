@@ -202,6 +202,7 @@ The vector shown is for receive; transmit is 4 higher.
 - **One 84-pin CPLD, either an ATF1504AS or an ATF1508AS,** for the whole bus interface: address decoding, interrupts and vectors, the baud clock divider, and the data path between the bus and the DC319s. See the trial fit below.
 - **RS-232 level converters:** 2 × MAX232 for four lines. RS-422 is not needed, because the TU58 will be an emulator.
 - **Connectors:** four 10-pin headers with DEC's DLV11-J pinout, so original cables fit.
+- **Bus grants:** the CPLD handles the interrupt grant. The card uses no DMA, so connect bus pin A12 directly to A17 to pass the DMA grant to the next card.
 - Fully through-hole.
 
 ### CPLD choice

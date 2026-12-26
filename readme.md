@@ -143,10 +143,36 @@ If the CPLD source changes, export a new SVF from the new `.jed` file with ATMIS
 | VirtualBox says the cable is busy, or can't attach it | Unplug the DLC10 until its LED goes dark, then plug it back in with the VM running |
 | `write cmd failed` during programming | USB connection fault: check that the VM uses the USB 2.0 controller, re-plug the cable, and run the SVF again |
 
-## Known issues (PCB v1.1.0)
+## Backplane slot and bus grants
 
-- **U17 (74HC93) has the wrong footprint.** The PCB has a 10-pin footprint for this 14-pin part, and its ÷8 output is not connected, so the DC319s get no baud clock. Workaround: leave U17 off the board and wire a 614.4 kHz oscillator (4.9152 MHz ÷ 8) to the net joining U7 pin 32 and U8 pin 32.
-- **The CPU can power up with its cache bypass set.** The cache control register (17777746) reads `001000` after power-on. The CPLD can't finish memory reads in that state, so every RAM location shows `?` in ODT. Clear the register once after each power-on, as described below. The boot ROM does this itself.
+Put this board in **slot U9** of the [QBUS64 backplane](https://github.com/danwerner21/QBUS64-TH), the slot furthest from the power connector. Put the other cards in U10, U11 and so on, with no gaps. In any other slot, backplane jumpers JP3 and JP4 must be closed. The backplane readme explains the grant chain in full.
+
+This board is the start of both grant chains:
+
+| Signal | Pin | Driven when |
+|---|---|---|
+| BDMGO | A17 | A card has requested DMA (BDMR) and the CPU reaches a cycle it can give up. It is held until a card answers with BSACK |
+| BIAKO | C16 | The CPU acknowledges an interrupt, and neither of the on-board serial lines claims it |
+
+The board does not connect the grant inputs (A12 and C11), so it can't sit in the middle of a chain.
+
+- **Interrupt priority:** the on-board serial lines come first, then the cards in chain order. BIRQ4 and BIRQ5 are supported. BIRQ6 is not connected to the CPU.
+- **Mixed levels:** both levels share one grant, so a card on BIRQ5 should be closer to the CPU than cards on BIRQ4.
+- **An unanswered grant does not stop the CPU for good.** The CPLD ends the cycle after about 13 µs. The request is still there, so the CPU will grant it again and again: the disk waits, or the system runs very slowly or appears stuck. This is based on the CPLD source and has not been tested.
+
+## PCB versions
+
+| Version | Silkscreen label | Fabrication files | U17 |
+|---|---|---|---|
+| V1.0 | **v1.1.0**, 11/29/2026 | `hardware/gerberV1.zip` | Wrong footprint, needs the workaround below |
+| V1.1 | **v1.1.1**, 12/25/2026 | `hardware/gerberV1.1.zip` | Corrected |
+
+Go by the label printed on the board: the board marked v1.1.0 is the **first** version. No other parts or connections changed between the two. Order new boards from `gerberV1.1.zip`.
+
+## Known issues
+
+- **V1.0 boards only (marked v1.1.0): U17 (74HC93) has the wrong footprint.** That PCB has a 10-pin footprint for this 14-pin part, and its ÷8 output is not connected, so the DC319s get no baud clock. Workaround: leave U17 off the board and wire a 614.4 kHz oscillator (4.9152 MHz ÷ 8) to the net joining U7 pin 32 and U8 pin 32. V1.1 boards have the correct 14-pin footprint: fit U17 and the 4.9152 MHz oscillator (P14) as normal.
+- **All boards: the CPU can power up with its cache bypass set.** The cache control register (17777746) reads `001000` after power-on. The CPLD can't finish memory reads in that state, so every RAM location shows `?` in ODT. Clear the register once after each power-on, as described below. The boot ROM does this itself.
 
 ## Bring-up and checkout
 
@@ -290,7 +316,7 @@ The menu should then return. This shows that the CPU recovers when nothing answe
 
 ### 10. Boot from disk
 
-The boot ROM has been written for the [DISKEmu64 v1.1-TH](https://github.com/danwerner21/DISKEmu64-v5-1a-TH) disk emulator card. Bring that card up by following its own readme, then press `0` to boot DU0. Leave the card's own boot ROM disabled, because this board always answers at 173000–173777 itself.
+The boot ROM has been written for the [DISKEmu64 v1.1-TH](https://github.com/danwerner21/DISKEmu64-v5-1a-TH) disk emulator card. Put it in the next slot along the grant chain (see "Backplane slot and bus grants"). Bring that card up by following its own readme, then press `0` to boot DU0. Leave the card's own boot ROM disabled, because this board always answers at 173000–173777 itself.
 
 | Boot message | Meaning |
 |---|---|
@@ -304,20 +330,21 @@ The boot ROM has been written for the [DISKEmu64 v1.1-TH](https://github.com/dan
 
 | Problem | Check |
 |---|---|
-| No `@` prompt | The baud clock at pin 32 of U7 (see Known issues), the J10 rate, and transmit and receive swapped at J13 |
+| No `@` prompt | The 614.4 kHz baud clock at pin 32 of U7 (on a V1.0 board, see Known issues), the J10 rate, and transmit and receive swapped at J13 |
 | `?` when reading RAM, but 17777750 reads correctly | 17777746 must be `000000` (step 3) |
 | Low bytes right, high bytes wrong | U32 (74LS32). At the `@` prompt all the RAM chip selects should be above 3 V. An output stuck low keeps one RAM chip selected all the time |
 | Low bytes wrong, high bytes right | The same check on U31 |
 | Correct in ODT, but programs stop at their first address | J2 is open: fit it on 1–2 |
+| A card's registers can be read, but its DMA or interrupts fail | The grant chain: slot order, no empty slots, and JP3 and JP4 on the backplane |
 | `165000/` in ODT shows random values | That address is RAM. Use `17765000/` |
 
 ### Status
 
-Steps 1 to 7 and step 9 have been completed on the first V2-3TH board. The line clock sets its bit in ODT, but a run of the step 8 program has not been recorded. Booting from disk (step 10), the second serial line and the time-of-year clock have not been tested yet.
+Steps 1 to 7 and step 9 have been completed on a V1.0 board, with the U17 workaround. The V1.1 board has not been tested yet, so U17 and P14 have not been proven as the baud clock source. The line clock sets its bit in ODT, but a run of the step 8 program has not been recorded. Booting from disk (step 10), the second serial line and the time-of-year clock have not been tested yet.
 
 ## Bill of materials
 
-Compiled from the V2-3TH Rev 1 schematic (2026-11-29). All parts are through-hole. Check quantities against your KiCad BOM export before ordering.
+Checked against the schematic for PCB V1.1 (2026-12-25). All parts are through-hole. Check quantities against your KiCad BOM export before ordering.
 
 ### Integrated circuits
 
@@ -337,7 +364,7 @@ Compiled from the V2-3TH Rev 1 schematic (2026-11-29). All parts are through-hol
 | 1 | U22 | 74LS126 | DIP-14 | DAL13–15 / BA21 drivers |
 | 2 | U31, U32 | 74LS32 | DIP-14 | RAM byte-lane enables |
 | 1 | U34 | 74LS14 | DIP-14 | MR reset buffer |
-| 1 | U17 | 74HC93 | DIP-14 | DC319 baud clock ÷8. Wrong footprint on PCB v1.1.0, see Known issues |
+| 1 | U17 | 74HC93 | DIP-14 | DC319 baud clock ÷8. Leave out on V1.0 boards, see Known issues |
 | 1 | U33 | **DS1233-5** | TO-92 | Reset supervisor (not DS1233M) |
 | 1 | U12 | LM1117T-3.3 | TO-220 | 3.3 V bus termination supply |
 
@@ -346,15 +373,16 @@ Compiled from the V2-3TH Rev 1 schematic (2026-11-29). All parts are through-hol
 | Qty | Reference | Part | Notes |
 |---|---|---|---|
 | 1 | Y1 | 18 MHz crystal | HC-49, DCJ11 clock |
-| 1 | P14 | 4.9152 MHz oscillator | Full-size (14-pin) or half-size (8-pin) can; fit a half-size part at the pin-1 end |
+| 1 | P14 | 4.9152 MHz oscillator | Full-size (14-pin) or half-size (8-pin) can; fit a half-size part at the pin-1 end. On V1.0 boards, see Known issues |
 | 1 | Y3 | 32.768 kHz crystal | Watch crystal for the DS1315 (6 pF load) |
 
 ### Capacitors
 
 | Qty | Reference | Value | Notes |
 |---|---|---|---|
-| 38 | C3, C4, C6, C7, C11, C12, C14–C33, C46–C56, C59 | 100 nF | Ceramic, 0.1" pitch, decoupling |
-| 13 | C13, C34–C45 | 4.7 µF | Ceramic or tantalum; C13 is the LM1117 output capacitor |
+| 31 | C3, C6, C7, C14, C16–C18, C20, C23, C25–C33, C46–C56, C58, C59 | 100 nF | Ceramic, 0.1" pitch, decoupling |
+| 11 | C34–C40, C42–C45 | 4.7 µF | Ceramic or tantalum |
+| 1 | C13 | 10 µF | Tantalum, LM1117 output capacitor |
 | 2 | C1, C2 | 68 pF | Ceramic, crystal load |
 | 1 | C57 | 10 nF | Ceramic, reset filter |
 
@@ -379,8 +407,8 @@ Compiled from the V2-3TH Rev 1 schematic (2026-11-29). All parts are through-hol
 
 | Qty | Reference | Part | Notes |
 |---|---|---|---|
-| 1 | J1 | DIN 41612 connector, rows a + c | QBUS64 bus connector |
-| 1 | J3 | 2×5 pin header, 0.1" | CPLD JTAG |
+| 1 | U9 | DIN 41612 connector, rows a + c | QBUS64 bus connector |
+| 1 | J3 | 2×5 IDC box header, 0.1", right angle | CPLD JTAG |
 | 1 | J13 | 2×4 pin header, 0.1" | Serial ports |
 | 2 | J10, J11 | 2×3 pin header, 0.1" | Baud rate selection |
 | 1 | J2 | 1×3 pin header, 0.1" | HALT source |
