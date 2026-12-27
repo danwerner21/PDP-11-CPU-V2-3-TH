@@ -369,7 +369,7 @@ If this halts the CPU, the board is fine and the terminal program isn't sending 
 
 ### Status
 
-As of 2026-12-27, steps 1 to 7 and step 9 have been completed on a V1.0 board, with the U17 workaround, `PDP11V23-03` in the CPLD and 470 pF for C57. All the boot ROM menu checks that need no disk pass (`T`, `0` and `O`), 20 of 20 resets and 10 of 10 power-ons reached ODT, and BREAK halts the CPU. The V1.1 board has not been tested yet, so U17 and P14 have not been proven as the baud clock source. The line clock sets its bit in ODT, but a run of the step 8 program has not been recorded. Booting from disk (step 10), the second serial line and the time-of-year clock have not been tested yet.
+As of 2026-12-27, steps 1 to 9 have been completed on a V1.0 board, with the U17 workaround, `PDP11V23-03` in the CPLD and 470 pF for C57. All the boot ROM menu checks that need no disk pass (`T`, `0` and `O`), 20 of 20 resets and 10 of 10 power-ons reached ODT, and BREAK halts the CPU. The V1.1 board has not been tested yet, so U17 and P14 have not been proven as the baud clock source. The time-of-year clock can be set and read with a small test program. Booting from disk (step 10) and the second serial line have not been tested yet.
 
 ## Building disk images
 
