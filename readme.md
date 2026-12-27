@@ -8,7 +8,7 @@ This board is derived from the **PDP-11/Hack CPU board V2-3, designed by Peter S
 
 The through-hole revision (V2-3TH) was made by **Dan Werner**. It changes the packaging and component selection and makes the CPLD changes needed to fit a through-hole package. The board's function is unchanged.
 
-The CPLD design file is licensed under the **GNU General Public License v3.0 or later**, as stated in the original source (Copyright (C) 2026 Peter Schranz). The modified file (`PDP11V23-02.PLD`) keeps the original copyright notice and license, and its header records the changes made. See `LICENSE` for the full GPL text.
+The CPLD design file is licensed under the **GNU General Public License v3.0 or later**, as stated in the original source (Copyright (C) 2026 Peter Schranz). The modified files (`PDP11V23-02.PLD` and `PDP11V23-03.PLD`) keep the original copyright notice and license. The file header records the changes made for the through-hole board; the one later change, in `-03`, is described under "Compiling the CPLD". See `LICENSE` for the full GPL text.
 
 > If you use or adapt this design, please keep this attribution and credit Peter Schranz's original PDP-11/Hack project.
 
@@ -89,18 +89,26 @@ At power-up the board starts in console ODT (power-up mode 01). The boot ROM is 
 ### Notes on parts
 
 - **DS1233:** use the **DS1233-5** (TO-92 pinout 1 = GND, 2 = RST, 3 = VCC). The DS1233**M** has a different pinout.
+- **C57 (reset capacitor):** fit **470 pF**, not the 0.01 uF shown on the schematic. Anything from 220 pF to 1 nF works. The DS1233 only pulls reset high through a weak internal resistor (about 5k), so a larger capacitor makes reset rise slowly and the DCJ11 starts unreliably. On the first board a 100 nF part (marked 104) was fitted by mistake and only 6 of 20 resets reached ODT; with 470 pF, 20 of 20 did.
 - **Oscillator (P14):** a full-size 14-pin can or a half-size 8-pin can. Fit the half-size part at the pin-1 end of the footprint.
 - **ATF1508AS:** use the **ATF1508AS-10JU84** (PLCC-84) in a through-hole PLCC socket.
 - **U20 must be a 74HCT00, not a 74HC00.** The bus lines are terminated to 3.3 V, which is below the HC logic-high threshold.
 
 ### Compiling the CPLD
 
-The CPLD source is in `CPLD source/PDP11V23-02.PLD`. Compile it with WinCUPL:
+The current CPLD source is `CPLD source/PDP11V23-03.PLD`. Compile it with WinCUPL:
 
 ```
-cupl  PDP11V23-02.PLD            (or Run → Device Dependent Compile in WinCUPL)
-fit1508 PDP11V23-02.tt2 -CUPL -dev P1508C84 -JTAG ON
+cupl  PDP11V23-03.PLD            (or Run → Device Dependent Compile in WinCUPL)
+fit1508 PDP11V23-03.tt2 -CUPL -dev P1508C84 -JTAG ON
 ```
+
+| File | Difference |
+|---|---|
+| `PDP11V23-02` | First through-hole version |
+| `PDP11V23-03` | DV ends with SCTL when the CPU reads its power-up setup word, so the data is still valid when DV ends, as the DCJ11 manual requires. The pins are the same |
+
+The board has run with both. `-03` was made while looking for the cause of unreliable resets, but it did not cure them: the cause was C57 (see "Notes on parts"). The comment header inside both files says "Revision 03", so go by the file name.
 
 Pins are locked (`preassign = KEEP`). Keep `-JTAG ON`, or the chip can't be reprogrammed in-circuit.
 
@@ -132,7 +140,7 @@ Leave the other leads unconnected. The cable does not power the board. Its LED t
 3. In iMPACT, open **Boundary Scan** and run **Initialize Chain**. It should find exactly one unknown, non-Xilinx device. Cancel the prompt for a BSDL file.
 4. Set the TCK speed to 750 kHz in **Output → Cable Setup**.
 5. Select the unknown device and remove it with the red X in the toolbar.
-6. Right-click the empty area, choose **Add Xilinx Device**, and select `CPLD source/PDP11V23.SVF`.
+6. Right-click the empty area, choose **Add Xilinx Device**, and select `CPLD source/PDP11V23-03.SVF`. (`PDP11V23.SVF` holds the older `-02` version, which also works.)
 7. Right-click the SVF and choose **Execute XSVF/SVF**. The file erases, programs and verifies the chip, and must end with `Play svf succeeded`. The delays in the file alone take 12 seconds, and a good run took 18.
 
 If the CPLD source changes, export a new SVF from the new `.jed` file with ATMISP 7 first.
@@ -270,6 +278,10 @@ Start the menu:
 
 ```
 @165000G
+ ___ ___  ___     _ _   _____ ___  ___
+| _ \   \| _ \___/ / | / / __| _ )/ __|
+|  _/ |) |  _/___| | |/ /\__ \ _ \ (__
+|_| |___/|_|     |_|_/_/ |___/___/\___|
 PDP-11/Hack V2-3TH
 0-3=DU L=DL T=RAM O=ODT>
 ```
@@ -316,7 +328,7 @@ The menu should then return. This shows that the CPU recovers when nothing answe
 
 ### 10. Boot from disk
 
-The boot ROM has been written for the [DISKEmu64 v1.1-TH](https://github.com/danwerner21/DISKEmu64-v5-1a-TH) disk emulator card. Put it in the next slot along the grant chain (see "Backplane slot and bus grants"). Bring that card up by following its own readme, then press `0` to boot DU0. Leave the card's own boot ROM disabled, because this board always answers at 173000–173777 itself.
+The boot ROM has been written for the [DISKEmu64 v1.1-TH](https://github.com/danwerner21/DISKEmu64-v5-1a-TH) disk emulator card. Put it in the next slot along the grant chain (see "Backplane slot and bus grants"). Bring that card up by following its own readme, then press `0` to boot DU0. "Building disk images" below explains how to make a bootable image. Leave the card's own boot ROM disabled, because this board always answers at 173000–173777 itself.
 
 | Boot message | Meaning |
 |---|---|
@@ -326,11 +338,28 @@ The boot ROM has been written for the [DISKEmu64 v1.1-TH](https://github.com/dan
 | ` status <code>` | The disk command failed with this MSCP status, for example because no disk is attached |
 | ` not bootable` | The disk was read, but block 0 holds no boot code |
 
+### Halting a program with BREAK
+
+With J2 on **2–3**, a BREAK from the console terminal halts the CPU: it prints the address where it stopped, and the `@` prompt returns. Type `P` to continue the program. A BREAK does nothing with J2 on 1–2. Position 1–2 is safer in everyday use, because unplugging the serial cable can look like a BREAK.
+
+In minicom, BREAK is Ctrl-A, then F. If that does nothing, send one from a second Linux terminal while minicom stays open, using the port that minicom uses:
+
+```
+sudo python3 -c "
+import os,fcntl,time
+f=os.open('/dev/ttyUSB0',os.O_RDWR|os.O_NOCTTY|os.O_NONBLOCK)
+fcntl.ioctl(f,0x5427); time.sleep(0.5); fcntl.ioctl(f,0x5428)"
+```
+
+If this halts the CPU, the board is fine and the terminal program isn't sending the BREAK.
+
 ### Troubleshooting
 
 | Problem | Check |
 |---|---|
 | No `@` prompt | The 614.4 kHz baud clock at pin 32 of U7 (on a V1.0 board, see Known issues), the J10 rate, and transmit and receive swapped at J13 |
+| Reset or power-on only sometimes reaches `@` | C57 must be 470 pF, not 100 nF (marked 104). On a scope, U3 pin 33 should rise to 5 V within about 10 µs when reset ends |
+| BREAK does nothing | J2 on 2–3, then "Halting a program with BREAK" above |
 | `?` when reading RAM, but 17777750 reads correctly | 17777746 must be `000000` (step 3) |
 | Low bytes right, high bytes wrong | U32 (74LS32). At the `@` prompt all the RAM chip selects should be above 3 V. An output stuck low keeps one RAM chip selected all the time |
 | Low bytes wrong, high bytes right | The same check on U31 |
@@ -340,7 +369,268 @@ The boot ROM has been written for the [DISKEmu64 v1.1-TH](https://github.com/dan
 
 ### Status
 
-Steps 1 to 7 and step 9 have been completed on a V1.0 board, with the U17 workaround. The V1.1 board has not been tested yet, so U17 and P14 have not been proven as the baud clock source. The line clock sets its bit in ODT, but a run of the step 8 program has not been recorded. Booting from disk (step 10), the second serial line and the time-of-year clock have not been tested yet.
+As of 2026-12-27, steps 1 to 7 and step 9 have been completed on a V1.0 board, with the U17 workaround, `PDP11V23-03` in the CPLD and 470 pF for C57. All the boot ROM menu checks that need no disk pass (`T`, `0` and `O`), 20 of 20 resets and 10 of 10 power-ons reached ODT, and BREAK halts the CPU. The V1.1 board has not been tested yet, so U17 and P14 have not been proven as the baud clock source. The line clock sets its bit in ODT, but a run of the step 8 program has not been recorded. Booting from disk (step 10), the second serial line and the time-of-year clock have not been tested yet.
+
+## Building disk images
+
+The easiest way to get an operating system onto the [DISKEmu64](https://github.com/danwerner21/DISKEmu64-v5-1a-TH) card is to install it on a disk image in the [SIMH](https://github.com/simh/simh) PDP-11 emulator, check that it boots there, and copy the image to the SD card.
+
+| System | Status |
+|---|---|
+| RT-11 V5.7 | These steps were used to build an image, and it boots in SIMH 3.9. Not yet tried on the real hardware |
+| RSTS/E V10.1 | These steps were used to build an image, and it boots in SIMH 3.9. Not yet tried on the real hardware |
+| 2.11BSD, patch level 500 | These steps were used to build an image, and it boots in SIMH 3.9. Not yet tried on the real hardware |
+
+RT-11 and RSTS/E are licensed software. Read the terms that come with the kit, and don't publish the images.
+
+### Image size
+
+The card recognizes a drive by the **size of the image file**, and rejects other sizes with `not a standard disk image`. These instructions use an RD54, which must be exactly **159,334,400 bytes**. The disk card readme lists the other sizes.
+
+SIMH can leave a new image shorter than that, and version 4 can add 512 bytes to the end. Quit SIMH, then set the size. In Windows PowerShell (use the full path):
+
+```
+$f=[IO.File]::Open('C:\pdp\rt11.dsk','Open','ReadWrite'); $f.SetLength(159334400); $f.Close()
+```
+
+On Linux:
+
+```
+truncate -s 159334400 rt11.dsk
+```
+
+### RT-11 V5.7
+
+You need the RT-11 CD image, [RT11DV50.ISO.zip](http://pdp-11.classiccmp.org/RT-11/dists/RT11DV50.ISO.zip), and SIMH. The [SIMH 3.9 release](https://github.com/simh/simh/releases/tag/v3.9-0) includes a Windows program.
+
+**1. Boot the CD.** Copy the ISO file to `cd.dsk`, because the steps below write to it. Save this as `build.ini` and run `pdp11 build.ini`:
+
+```
+set cpu 11/93 4M
+set rq0 rd54
+set rq1 rd54
+attach rq0 cd.dsk
+attach rq1 rt11.dsk
+boot rq0
+```
+
+The CD starts an older version, V5.3. V5.7 is on its third partition, which only boots as part of the whole CD image.
+
+**2. Start V5.7 and map DU7 to the new disk.** The second `BOOT` is needed for the `SET` to take effect:
+
+```
+BOOT DU2:
+SET DU7: UNIT=1,PART=0
+BOOT DU2:
+```
+
+**3. Copy the system.** Check with `SHOW DEV:DU` that DU7 is on unit 1, then enter:
+
+```
+INITIALIZE/NOQUERY DU7:
+COPY/SYSTEM/NOLOG DU2:*.SYS DU7:*.*
+COPY/SYSTEM/NOLOG DU2:*.SAV,DU2:*.REL,DU2:*.COM,DU2:*.TXT,DU2:*.SML,DU2:*.OBJ DU7:*.*
+COPY/SYSTEM/NOLOG DU2:*.MAC,DU2:*.FOR,DU2:*.BAS,DU2:*.MLB,DU2:*.ANS,DU2:*.MAP DU7:*.*
+COPY/SYSTEM/NOLOG DU2:*.DEC,DU2:*.BOT,DU2:*.IMG,DU2:*.IDX,DU2:*.FNT,DU2:*.DSK DU7:*.*
+COPY/SYSTEM/NOLOG DU2:*.AI,DU2:*.MM,DU2:*.MS,DU2:*.MT,DU2:*.MU,DU2:*.TSK DU7:*.*
+COPY/SYSTEM/NOLOG DU2:*.EXE DU7:*.*
+COPY/BOOT DU7:RT11XM.SYS DU7:
+DIR/SUMMARY DU7:
+```
+
+The summary should show 229 files. Copying `*.*` in one step fails, because the CD directory contains entries that aren't valid file names.
+
+**4. Set the size.** Press Ctrl-E, enter `quit`, and set `rt11.dsk` to 159,334,400 bytes as shown above.
+
+**5. Boot the new disk alone.** Save this as `test.ini` and run it. It leaves out the tape drive, which the real machine doesn't have:
+
+```
+set cpu 11/93 4M
+set tq disable
+set rq0 rd54
+attach rq0 rt11.dsk
+boot rq0
+```
+
+Then put DU7 back to its normal setting and prepare the rest of the disk:
+
+```
+SET DU7: UNIT=0,PART=7
+BOOT DU0:
+INITIALIZE/NOQUERY DU1:
+INITIALIZE/NOQUERY DU2:
+INITIALIZE/NOQUERY DU3:
+INITIALIZE/NOQUERY DU4:
+```
+
+DU0 to DU3 are 32 MB each, and DU4 is about 24 MB. The disk starts the XM monitor, which uses all 4 MB of memory. `BOOT DU0:RT11FB` starts the simpler FB monitor.
+
+Quit SIMH and check the file size once more before copying the image to the SD card.
+
+### RSTS/E V10.1
+
+You need the installation tape image, [rstse_v10_1_install_sep10_1992.tap.bz2](http://ftp.trailing-edge.com/pub/rsts_dists/rstse_v10_1_install_sep10_1992.tap.bz2), and SIMH 3.9. Unpack the tape with `bunzip2` or 7-Zip.
+
+**1. Boot the tape.** Save this as `build.ini` and run `pdp11 build.ini`. The tape must be attached read-only (`-r`):
+
+```
+set cpu 11/93 4M
+set rl disable
+set rx disable
+set dz disable
+set xq disable
+set lpt disable
+set ts disable
+set rq0 rd54
+set tq0 locked
+attach rq0 rstse.dsk
+attach -r tq0 rstse_v10_1_install_sep10_1992.tap
+boot tq0
+```
+
+**2. Answer the questions.** Press Enter to accept the default for everything except these:
+
+| Question | Answer |
+|---|---|
+| `Disk?` | `DU0` |
+| `Pack ID?` | `RSTSE` |
+| `Proceed (Y or N)?` | `Y` |
+| `New password:` (asked twice) | A password for the system account [1,2] |
+| `Matrices ?` (BASIC-PLUS) | `Y`, which adds the `MAT` statements |
+
+The defaults build a monitor that supports the disk card and the second serial port, and install all the system packages. This takes a few minutes.
+
+**3. Start it and shut it down.** Accept the defaults to start the new monitor. At `User:`, enter `1,2` and the password, then press Enter at `Job number to attach to?`. Shut down with:
+
+```
+RUN $SHUTUP
+```
+
+Enter `0` for the minutes, and accept the other defaults. When `Start timesharing?` or `Today's date?` appears, the disk is safe to stop. Always shut down this way before turning the power off.
+
+**4. Set the size.** Press Ctrl-E, enter `quit`, and set `rstse.dsk` to 159,334,400 bytes as shown above.
+
+**5. Boot the new disk alone.** Work on a copy. The second serial port is included here to match the real machine:
+
+```
+set cpu 11/73 4M
+set rl disable
+set rx disable
+set dz disable
+set xq disable
+set lpt disable
+set ts disable
+set tq disable
+set dli enable
+set dli lines=1
+set rq0 rd54
+attach rq0 test.dsk
+boot rq0
+```
+
+An 11/73 has no clock that RSTS/E can read, so it asks for the date (`26-DEC-26`) and time (`18:20`) at each start. `SHOW DEVICES` should list the disk as `DU0` and the second serial port as `KB1`, with CSR 776500.
+
+### 2.11BSD (patch level 500)
+
+You need the installation tape image, [PL500.tap.bz2](https://www.tuhs.org/Archive/Distributions/UCB/2BSD/2.11BSD_patch500/PL500.tap.bz2), and SIMH 3.9. Unpack the tape with `bunzip2` or 7-Zip. The [setup guide](https://www.tuhs.org/Archive/Distributions/UCB/2BSD/2.11BSD_patch500/PL500setup.pdf) explains each step in more detail.
+
+**1. Boot the tape.** Save this as `build.ini` and run `pdp11 build.ini`:
+
+```
+set cpu 11/93 4M
+set rl disable
+set rx disable
+set dz disable
+set xq disable
+set lpt disable
+set ts disable
+set dli enable
+set dli lines=1
+set rq0 rd54
+set tq0 locked
+attach rq0 bsd211.dsk
+attach -r tq0 PL500.tap
+boot tq0
+```
+
+**2. Label the disk.** At the `:` prompt, enter `tms(0,1)`, then `ra(0,0)` for the disk, and `y` at `Proceed?`. The menus act on single keys, without Enter:
+
+1. `D` creates a default label, and `m` modifies it.
+2. `g`, `c`, `1221`, `q` sets the number of cylinders.
+3. `p` opens the partition menu. For each partition, press `s` and its letter, then `o` for the offset, `s` for the size, `t` for the type, and `q`:
+
+   | Partition | Offset | Size | Type | Use |
+   |---|---|---|---|---|
+   | `a` | 0 | 20400 | `2.11BSD` | Root |
+   | `b` | 20400 | 16830 | `swap` | Swap |
+   | `c` | 0 | 311200 | `unused` | Whole disk |
+   | `g` | 37230 | 273970 | `2.11BSD` | `/usr` |
+
+4. `n`, `7` sets the number of partitions.
+5. `q`, `q`, `w`, `q` writes the label and exits.
+
+**3. Create and load the root file system.** Enter `tms(0,2)`, then `ra(0,0)`, and accept the defaults. Next enter `tms(0,3)`, then `tms(0,5)` for the tape and `ra(0,0)` for the disk, and press Enter. Then start UNIX with `ra(0,0)unix`.
+
+**4. Install the boot block and load `/usr`.** At the `#` prompt, set the date in the form `yymmddhhmm`, and enter the rest one line at a time:
+
+```
+date 2612261820
+disklabel -r -B ra0
+cd /dev; rm *mt*; ./MAKEDEV tu0; sync
+newfs ra0g
+mount /dev/ra0g /usr
+umask 22; cd /usr
+mt rew
+mt -f /dev/rmt12 fsf 6
+tar xpbf 20 /dev/rmt12
+mkdir src; cd src
+mt -f /dev/rmt12 fsf
+tar xpbf 20 /dev/rmt12
+mt -f /dev/rmt12 fsf
+tar xpbf 20 /dev/rmt12
+cd /; chmod 755 / /usr /usr/src /usr/src/sys
+echo "/dev/ra0a / ufs rw 1 1" >/etc/fstab
+echo "/dev/ra0b none swap sw 0 0" >>/etc/fstab
+echo "/dev/ra0g /usr ufs rw 1 2" >>/etc/fstab
+```
+
+**5. Add the second serial port.** The standard kernel supports only the console, so build one with `NKL` set to 2. The original is kept as `/genunix`:
+
+```
+cp -p /unix /genunix
+cd /sys/conf
+sed "s/^NKL.*/NKL 2/" <GENERIC >PDP11HACK
+./config PDP11HACK
+cd ../PDP11HACK; make all
+cp unix /unix; chmod 644 /unix
+cd /etc
+sed "s/^# cn/cn/" dtab >dtab.n; cp dtab.n dtab; rm dtab.n
+sed "/^ttyl1/s/off secure/on secure/" ttys >ttys.n; cp ttys.n ttys; rm ttys.n
+```
+
+**6. Set the host name.** In `/etc/rc.conf`, change `rc_configured` to `YES`, and remove the `# ` in front of the `hostname` line. Replace the name with your own.
+
+**7. Stop and set the size.** Enter `cd /; sync; umount /usr; sync; halt`. Press Ctrl-E, enter `quit`, and set `bsd211.dsk` to 159,334,400 bytes as shown above.
+
+**8. Boot the new disk alone.** Work on a copy, using the same settings as in step 5 of RSTS/E.
+
+- Press Enter at the `:` prompt to load UNIX, which starts in single-user mode at the `#` prompt. Set the date, then press Ctrl-D to go multi-user.
+- Log in as `root`. There is no password until you set one with `passwd`.
+- The startup messages should include `cn 1 csr 176500 vector 300 attached`, which is the second serial port, `/dev/ttyl1`.
+- Always shut down with `shutdown -h now` before turning the power off, and wait for `halting`.
+
+If the new kernel doesn't start, enter `ra(0,0)genunix` at the `:` prompt to use the original.
+
+### Copying to the SD card
+
+Prepare the card as described in step 4 of the disk card readme: an MBR partition table and a FAT32 partition of type `0B`. Copy the image to the root directory with a short name such as `RT11.DSK`, and add a text file called `MSCP.INI`:
+
+```
+[MSCP]
+attach unit0 rt11.dsk
+```
+
+One card can hold several images. Change the `attach` line to choose the system. Keep a master copy of each image on another computer, and shut RSTS/E or 2.11BSD down properly before turning the power off.
 
 ## Bill of materials
 
@@ -384,7 +674,7 @@ Checked against the schematic for PCB V1.1 (2026-12-25). All parts are through-h
 | 11 | C34–C40, C42–C45 | 4.7 µF | Ceramic or tantalum |
 | 1 | C13 | 10 µF | Tantalum, LM1117 output capacitor |
 | 2 | C1, C2 | 68 pF | Ceramic, crystal load |
-| 1 | C57 | 10 nF | Ceramic, reset filter |
+| 1 | C57 | **470 pF** (marked 471) | Ceramic, reset filter. The schematic still says 0.01 uF; see the note on C57 under DS1233 |
 
 ### Resistors (1/4 W)
 
