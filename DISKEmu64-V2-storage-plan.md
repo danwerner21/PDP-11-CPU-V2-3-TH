@@ -20,7 +20,7 @@ The plan has three parts:
 | Serial and printer | Terminals, TU58 tape units and a parallel printer | 4 × DC319, one CPLD, bus buffers, RS-232 converters, printer latch and DB-25 | None; CPLD logic only | Medium |
 | Ethernet | Networking with DEC's own drivers | DISKEmu64 design with a W5500 in place of SD | DELQA emulation | Large |
 | General I/O | Switches, lights and home-made projects | CPLD, 16-bit input and output latches, headers | None; CPLD logic only | Small to medium |
-| Boot ROM expansion | Auto-boot, TU58 boot, clock set and read | None; CPLD change and new ROMs | ROM code | Small to medium |
+| Boot ROM expansion | TU58 boot, clock set and read | None; CPLD change and new ROMs | ROM code | Small to medium |
 | TU58 box | Small, removable serial storage | Microcontroller and SD socket | TU58 protocol | Small to medium |
 | Terminal | Console without a PC | Raspberry Pi first, own hardware later | None at first | Small at first |
 | XXDP and RSX-11M-PLUS images | Diagnostics, and another operating system | None | None | Small to medium |
@@ -63,12 +63,39 @@ flowchart LR
     nano --> fd["V2-Floppy<br/>WD37C65C controller on the AVR bus<br/>34-pin Shugart-style drive cable<br/>SD socket stays, for copying images"]
 ```
 
-The Q-bus side stays as it is on v1.1-TH: same CPLD designs, pinouts and register addresses. Once v1.1-TH boots, any later fault can be looked for on the storage side.
+The Q-bus side stays as it is on v1.1-TH: same CPLD designs and pinouts, plus more address choices (see [Several storage cards at once](#several-storage-cards-at-once)). Once v1.1-TH boots, any later fault can be looked for on the storage side.
 
 - **One storage driver interface.** Nearly all disk access already goes through three routines: read a block, write a block, and transfer several blocks. V2 adds start-up and media-change to that list, and each board supplies its own version.
 - **The multi-block routine needs care.** It moves data straight between the card and Q-bus DMA, so each board needs its own.
 - **Fewer Nano modifications.** The crystal pins are still needed as I/O, but the board layout should make every other change as simple as possible.
 - **Fixes from v1.1-TH.** Collect anything found during its bring-up before starting a V2 layout.
+
+### Several storage cards at once
+
+**Every storage card must have a selectable address, so that several can share the bus.** This matters most for V2-Floppy, which will normally sit beside a hard disk card and not replace it.
+
+The v1.1-TH card has two choices for each type of controller, set in its firmware:
+
+| Controller | Primary | Alternate |
+|---|---|---|
+| MSCP | 172150 | 160334 |
+| RLV12 | 174400 | 174420 |
+
+So two MSCP cards can already share a bus, or one MSCP and one RLV12 card. USB, CF and floppy cards together would need three MSCP addresses.
+
+- **At least four MSCP addresses.** Keep the two above and add two more. DEC put extra MSCP controllers in the floating address range, where the expected address depends on what else is fitted, so take the new ones from DEC's floating address rules.
+- **Set the address with jumpers or a DIP switch,** and let the firmware show it. A setting stored only in the firmware can't be seen on the board, and two cards left at the same address would both answer.
+- **MSCP needs no vector jumper.** The operating system gives each controller its vector at start-up. It must be different for each card. RLV12 vectors are fixed: 160 for primary, 170 for alternate.
+- **The boot card stays at 172150.** The CPU's boot ROM looks for MSCP disks only there. Booting from a floppy on a second card would need a boot ROM change.
+- **Unit numbers:** give every drive in the system its own number, even across cards, as some systems may expect it. The firmware must allow the first unit number to be set.
+- **Each operating system must know about the extra controller.** This may need a setting or a new system build. The RSX-11M-PLUS image was generated with one MSCP controller, so a second needs another SYSGEN.
+- **Keep each card's own boot ROM disabled,** because the CPU board answers at those addresses.
+
+Checks before any V2 layout:
+
+- [ ] Run two v1.1-TH cards together, one at 172150 and one at 160334, and copy files between them
+- [ ] Confirm that U1, now 88% full, has room for the extra addresses and the address switch inputs
+- [ ] Confirm the third and fourth addresses, and how RT-11, RSTS/E, 2.11BSD and RSX-11M-PLUS find a second controller
 
 ## V2-USB
 
@@ -164,6 +191,7 @@ Timing is the main risk. At 500 kbit/s a byte arrives every 16 µs, and the Q-bu
 ### Checks before layout
 
 - [ ] Measure the longest Q-bus interrupt on a working v1.1-TH
+- [ ] Run the floppy card beside a hard disk card, at a different address (see [Several storage cards at once](#several-storage-cards-at-once))
 - [ ] Confirm the RX50 sector order and track skew, so disks work in real DEC drives
 - [ ] Read a disk with the controller on a breadboard and the AVR alone
 
@@ -346,21 +374,24 @@ The boot ROM chips hold 8K words, but the CPLD shows the CPU only two windows of
 
 ### Features
 
-- **Auto-boot at power-on,** with a countdown. Any key stops it and shows the menu.
 - **TU58 boot** from the second serial port.
 - **Set and read the time-of-year clock** from the menu. A test program that does both has already run on the CPU board.
 
-### Auto-boot needs one more CPLD change
+### Starting the ROM stays a two-step process
 
-The CPLD now tells the CPU to start in ODT. For auto-boot it must start the ROM at 173000 instead, and the code there must begin with the countdown.
+The board still powers up in ODT, and nothing runs until it is told to. At the `@` prompt, enter `165000G` for the menu or `173000G` to boot the disk, as now. The CPLD's start-up setting does not change; its only change is the third window.
 
-This does change how the board behaves: with missing or faulty ROMs it would no longer reach `@` by itself. BREAK would still get there with J2 on 2–3. Keep `PDP11V23-03` for bring-up and fault-finding, and make auto-boot a separate CPLD version.
+This also keeps the board easy to test: it reaches `@` by itself even with missing or faulty ROMs.
+
+### Possible later feature: auto-boot
+
+Auto-boot at power-on is not part of this expansion. If it is added later, make it a separate, optional CPLD version, so that the normal one still starts in ODT. It would start the ROM at 173000, and the code there would begin with a countdown that any key stops.
 
 ### Status and checks
 
 - A trial compile of the third window fits the ATF1508AS with the same pins. It has not been tried on hardware.
 - [ ] Write the new code and check that it fits in the extra 256 words
-- [ ] Test in simulation, then on the CPU board: old entry points, RAM test, countdown and BREAK
+- [ ] Test in simulation, then on the CPU board: old entry points, RAM test, TU58 boot, clock, and that power-on still stops at `@`
 - [ ] Build both ROM versions, for the CPU V2-3TH and PDP11PC
 
 ## TU58 storage box
@@ -372,12 +403,15 @@ Each tape holds only 256 KB and the link is slow. It suits moving files, small b
 1. **Start with a program on a Linux PC (working since 2026-12-27).** [tu58em](https://ak6dn.github.io/PDP-11/TU58/tu58em) serves tape images. [tu58fs](https://retrocmp.com/tools/tu58fs/259-tu58fs-overview) can also present a normal directory as an RT-11 or XXDP tape, which makes it an easy way to move files.
 2. **Then build the box:** a microcontroller board with an SD socket, two drive units, and buttons or a small display to choose images.
 
+**Design ready (2026-12-27), not built yet:** firmware, schematics, routed boards with gerbers, a printable case and instructions are in `P:\tu58pico`. Start with its README.
+
 ### Checks before layout
 
 - [x] Test the CPU board's second serial port (passed 2026-12-27)
 - [x] Read and write a tape from RT-11 with a PC emulator (passed 2026-12-27; the copied files match byte for byte)
 - [x] Confirm that the port can send a BREAK, which the TU58 uses for start-up (passed 2026-12-27)
-- [ ] Use 5 V serial levels, or level shifters if the microcontroller runs at 3.3 V
+- [x] Use 5 V serial levels, or level shifters if the microcontroller runs at 3.3 V (the example schematic uses a 74AHCT125)
+- [ ] Test the firmware on a real Pico with the display module and SD socket
 
 ## General I/O board
 
@@ -438,8 +472,9 @@ Both are software only. Build and boot them in SIMH first, like the existing RT-
 
 - [ ] Boot XXDP in SIMH from a disk type that the disk card can emulate (RL02 or MSCP)
 - [ ] Find out which XXDP tests suit a DCJ11, the memory, and the serial and disk controllers
-- [ ] Read the RSX-11M-PLUS licence terms before use, and don't publish the image
-- [ ] Install RSX-11M-PLUS V4.6 to an RD54 image and boot it in SIMH as an 11/93
+- [x] Read the RSX-11M-PLUS licence terms. Mentec's hobbyist licence covers versions up to V3.0, on an emulator only, so it doesn't cover V4.6 or real hardware. Don't publish the image
+- [x] Install RSX-11M-PLUS V4.6 to an RD54 image and boot it in SIMH as an 11/93 (done 2026-12-27)
+- [ ] Boot it on the hardware from the disk card
 
 ## Optional extras
 
@@ -489,15 +524,17 @@ This starts after storage stage 1.
 These don't depend on each other, except that TU58 boot needs the larger ROM.
 
 1. **TU58 emulator on a PC.** Done 2026-12-27: RT-11 boots from tape and copies files both ways without errors.
-2. **Boot ROM expansion.** The TU58 boot code already works when typed in through ODT, in 84 words. Check: clock, countdown and TU58 boot work, and the old commands still do.
+2. **Boot ROM expansion.** The TU58 boot code already works when typed in through ODT, in 84 words. No auto-boot: it still starts from ODT. Check: clock and TU58 boot work, and the old commands still do.
 3. **XXDP image.** Check: it boots on the hardware and the CPU and memory tests pass.
 4. **Terminal.** Check: the font and smooth scroll look right on the Linux PC before any hardware is bought.
-5. **RSX-11M-PLUS image.** Check: it boots in SIMH, then on the hardware.
+5. **RSX-11M-PLUS image.** Built 2026-12-27, and boots in SIMH. Check: it boots on the hardware.
 6. **TU58 box.** Check: it passes the same tests as the PC emulator.
 
 ### Slots
 
 The backplane has five slots. The CPU, one disk card, the serial and printer card, the Ethernet card and the general I/O card fill all of them. PDP11PC has its CPU on the mainboard, so the same set of cards leaves one slot free.
+
+Each extra storage card takes a slot. A second one, such as the floppy card, uses PDP11PC's free slot, but in the backplane it has to replace another card.
 
 ## Open decisions
 
@@ -508,7 +545,6 @@ The backplane has five slots. The CPU, one disk card, the serial and printer car
 - [ ] Are four more serial lines enough?
 - [ ] Should the printer port stay on the serial board, as planned here, or be a small card of its own?
 - [ ] Is TCP/IP the first goal for Ethernet, as assumed here for now, and under 2.11BSD or RT-11?
-- [ ] Should auto-boot be the normal start-up, or an optional CPLD version?
 - [ ] Is a Raspberry Pi acceptable for the terminal, given that it takes time to start, or should it be instant-on hardware?
 - [ ] Is Wi-Fi through an external bridge acceptable?
 
