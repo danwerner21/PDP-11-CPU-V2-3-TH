@@ -1,6 +1,6 @@
 # PDP-11/Hack ecosystem plan: storage, serial, printer, Ethernet and more
 
-2026-12-25, updated 2026-12-27 · Dan Werner
+2026-12-25, updated 2026-12-30 · Dan Werner
 
 This plan covers three new bus boards (serial and printer, Ethernet, and general I/O), a larger boot ROM, two stand-alone units (a TU58 storage box and a terminal), more disk images, and new versions of the [DISKEmu64 v1.1-TH](https://github.com/danwerner21/DISKEmu64-v5-1a-TH) disk emulator card, which is the boot device for the [CPU V2-3TH](https://github.com/danwerner21/PDP-11-CPU-V2-3-TH). It is exploratory: no design files have been changed for it.
 
@@ -69,6 +69,15 @@ The Q-bus side stays as it is on v1.1-TH: same CPLD designs and pinouts, plus mo
 - **The multi-block routine needs care.** It moves data straight between the card and Q-bus DMA, so each board needs its own.
 - **Fewer Nano modifications.** The crystal pins are still needed as I/O, but the board layout should make every other change as simple as possible.
 - **Fixes from v1.1-TH.** Collect anything found during its bring-up before starting a V2 layout.
+
+### Controller and mounting
+
+The Curiosity Nano fits the v1.1-TH card, but not well. **Before any new layout, either choose a different controller or reposition the Nano, and change how it is mounted.**
+
+- **The outline was wrong.** The v1.1-TH footprint has the right holes (two rows of 28, 15.24 mm apart), but its outline is about 71.4 × 18.7 mm. The real Nano is 83.8 × 20.3 mm, so it sticks out about 6 mm further at each end.
+- **What it runs into.** One end sits about 3 mm over the body of the DIN connector. The USB end reaches the pins of J3 (JTAG), with the USB plug and cable above J3.
+- **Mounting.** The Nano stands on two rows of pin headers in sockets. A better way to mount it is still to be chosen.
+- **If the Nano stays:** draw the footprint with the full outline and the space for the USB plug, and keep both clear of the bus and JTAG connectors.
 
 ### Several storage cards at once
 
@@ -143,7 +152,7 @@ A CF card in 8-bit True IDE mode can be wired straight to the AVR, with no extra
 | Reset | PC6 | |
 | Card detect | PC7 | |
 
-- CF cards accept 5 V or 3.3 V. Running the card and Port C at 5 V removes the 3.3 V regulator, and the Nano keeps its R204 resistor and needs no VDDIO2 jumper.
+- CF cards accept 5 V or 3.3 V. Running the card and Port C at 5 V removes the 3.3 V regulator, and the Nano keeps its VDDIO2 resistor (R100 on a Rev 2 Nano, R204 on the older one) and needs no VDDIO2 jumper.
 - The CF socket is surface-mount with a fine pitch. A CF-to-40-pin-IDE adapter on a standard header is the through-hole alternative.
 
 ### Firmware
@@ -538,6 +547,7 @@ Each extra storage card takes a slot. A second one, such as the floppy card, use
 
 ## Open decisions
 
+- [ ] Which controller do the next cards use: the Curiosity Nano, repositioned, or a different one? And how is it mounted? See [Controller and mounting](#controller-and-mounting).
 - [ ] Is V2-USB or V2-CF laid out first? USB is less work and leads to tape; CF has the better-documented media.
 - [ ] Must the boards stay fully through-hole? That decides between modules or adapters and surface-mount parts.
 - [ ] Which floppy drives and disks matter: real RX50 and RX33 disks, or 3.5-inch disks between your own machines?

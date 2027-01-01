@@ -8,7 +8,7 @@ This board is derived from the **PDP-11/Hack CPU board V2-3, designed by Peter S
 
 The through-hole revision (V2-3TH) was made by **Dan Werner**. It changes the packaging and component selection and makes the CPLD changes needed to fit a through-hole package. The board's function is unchanged.
 
-The CPLD design file is licensed under the **GNU General Public License v3.0 or later**, as stated in the original source (Copyright (C) 2026 Peter Schranz). The modified files (`PDP11V23-02.PLD` and `PDP11V23-03.PLD`) keep the original copyright notice and license. The file header records the changes made for the through-hole board; the one later change, in `-03`, is described under "Compiling the CPLD". See `LICENSE` for the full GPL text.
+The CPLD design file is licensed under the **GNU General Public License v3.0 or later**, as stated in the original source (Copyright (C) 2026 Peter Schranz). The modified files (`PDP11V23-02.PLD` and later) keep the original copyright notice and license. The file header records the changes made for the through-hole board; the later changes are described under "Compiling the CPLD". See `LICENSE` for the full GPL text.
 
 > If you use or adapt this design, please keep this attribution and credit Peter Schranz's original PDP-11/Hack project.
 
@@ -82,7 +82,7 @@ At power-up the board starts in console ODT (power-up mode 01). The boot ROM is 
 | JP6 | Line-clock frequency: 50 Hz or 60 Hz |
 | JP3 / JP4 | +5 V on the serial header for the SLU / console |
 | J10 / J11 | Baud rate selection for the console / SLU |
-| J3 | CPLD JTAG programming header (10-pin) |
+| J3 | CPLD JTAG programming header (10-pin). The JTAG inputs have no resistors: see "JTAG pins" under Known issues |
 
 ## Building
 
@@ -96,11 +96,11 @@ At power-up the board starts in console ODT (power-up mode 01). The boot ROM is 
 
 ### Compiling the CPLD
 
-The current CPLD source is `CPLD source/PDP11V23-03.PLD`. Compile it with WinCUPL:
+The current CPLD source is `CPLD source/PDP11V23-07.PLD`. Compile it with WinCUPL:
 
 ```
-cupl  PDP11V23-03.PLD            (or Run → Device Dependent Compile in WinCUPL)
-fit1508 PDP11V23-03.tt2 -CUPL -dev P1508C84 -JTAG ON
+cupl  PDP11V23-07.PLD            (or Run → Device Dependent Compile in WinCUPL)
+fit1508 PDP11V23-07.tt2 -CUPL -dev P1508C84 -JTAG ON
 ```
 
 | File | Difference |
@@ -108,17 +108,26 @@ fit1508 PDP11V23-03.tt2 -CUPL -dev P1508C84 -JTAG ON
 | `PDP11V23-02` | First through-hole version |
 | `PDP11V23-03` | DV ends with SCTL when the CPU reads its power-up setup word, so the data is still valid when DV ends, as the DCJ11 manual requires. The pins are the same |
 | `PDP11V23-04` | **Trial, not yet run on a board.** Finishes memory reads while the cache is bypassed or cache misses are forced. The pins are the same. See below |
+| `PDP11V23-05` | `-03` plus a filter on BSACK, needed for reliable DMA. The pins are the same. Has the memory write fault described below |
+| `PDP11V23-06` | **Trial, not yet run on a board.** `-04` plus the same BSACK filter. Has the memory write fault described below |
+| `PDP11V23-07` | **Use this one.** `-05` plus a fix for writes that the CPU has cancelled. The pins are the same. See below |
 
-The board has run with `-02` and `-03`. `-03` was made while looking for the cause of unreliable resets, but it did not cure them: the cause was C57 (see "Notes on parts"). The comment header inside both files says "Revision 03", so go by the file name.
+The board has run with `-02`, `-03`, `-05` and `-07`. `-03` was made while looking for the cause of unreliable resets, but it did not cure them: the cause was C57 (see "Notes on parts"). The comment header inside `-02` and `-03` says "Revision 03", so go by the file name.
 
-**When to use `-04`:** keep `-03` until a program needs the change. With `-02` and `-03`, every memory read times out while the cache control register (17777746) has bit 9 (bypass) or bits 2 or 3 (force miss) set. The same should happen for a page whose descriptor has bit 15 (bypass) set. The signs are:
+**Why `-05`:** in the earlier versions, the CPU ended a DMA transfer as soon as it saw BSACK false for a single clock. When a disk card drives many address lines low at once, noise can cause that, and the card then waits forever for a reply. The result was disk errors, `?MON-F-Inv chan` and wrong data in RT-11. In `-05`, BSACK must be false for three clocks. With the disk card's `burst` test, writes to 177766 failed about once in 12 passes before the change, and not once in 262,144 passes after it. Use `-05` or later with any card that uses DMA.
+
+**Why `-07`:** when a program writes to memory it may not use, the DCJ11 cancels the write and traps. The DCJ11 User's Guide says such a reference must not be completed by the system interface. In all earlier versions the write still reached RAM. In a test program on the CPU V2-3TH, 11 of 13 kinds of forbidden write trapped correctly but changed memory anyway. 2.11BSD relies on such traps to enlarge a program's stack, and its programs crashed. In `-07`, WE also needs ABORT to be inactive. All 13 writes are now blocked, and the crashes are gone. `-04` and `-06` do not have this fix yet.
+
+**When to use `-06`:** keep `-07` unless a program needs the change that was first made in `-04`. `-06` does not have the `-07` fix, so don't use it with 2.11BSD. With `-02`, `-03`, `-05` and `-07`, every memory read times out while the cache control register (17777746) has bit 9 (bypass) or bits 2 or 3 (force miss) set. The same should happen for a page whose descriptor has bit 15 (bypass) set. The signs are:
 
 - `?` for every RAM address in ODT.
 - A program that hangs as soon as it writes to 17777746. The memory test `MEMX` V1.41 does this, because it writes `14`.
 
 `-04` adds one term to CONT, which ends such a read after 8 clocks. It is used only when no DMA was granted in that cycle. In simulation of the compiled logic, ordinary cycles are identical to `-03`, forced-miss reads finish without a time-out, and no DMA is cut short. The simulation does not prove the timing on a real board.
 
-To try it, make an SVF from `PDP11V23-04.jed` with ATMISP 7 and program it as described below. Then, in ODT, write `14` to 17777746 and read a few RAM addresses: they must show data, not `?`. Write `0` back, then repeat the checkout steps. To go back, play `PDP11V23-03.SVF`.
+`-06` was compiled and fitted with the same pins, but has not been simulated or run.
+
+To try it, make an SVF from `PDP11V23-06.jed` with ATMISP 7 and program it as described below. Then, in ODT, write `14` to 17777746 and read a few RAM addresses: they must show data, not `?`. Write `0` back, then repeat the checkout steps. To go back, play `PDP11V23-07.SVF`.
 
 Pins are locked (`preassign = KEEP`). Keep `-JTAG ON`, or the chip can't be reprogrammed in-circuit.
 
@@ -150,8 +159,10 @@ Leave the other leads unconnected. The cable does not power the board. Its LED t
 3. In iMPACT, open **Boundary Scan** and run **Initialize Chain**. It should find exactly one unknown, non-Xilinx device. Cancel the prompt for a BSDL file.
 4. Set the TCK speed to 750 kHz in **Output → Cable Setup**.
 5. Select the unknown device and remove it with the red X in the toolbar.
-6. Right-click the empty area, choose **Add Xilinx Device**, and select `CPLD source/PDP11V23-03.SVF`. (`PDP11V23.SVF` holds the older `-02` version, which also works.)
+6. Right-click the empty area, choose **Add Xilinx Device**, and select `CPLD source/PDP11V23-07.SVF`. (`PDP11V23-05.SVF`, `PDP11V23-03.SVF` and `PDP11V23.SVF`, which holds `-02`, are older versions without the write fix.)
 7. Right-click the SVF and choose **Execute XSVF/SVF**. The file erases, programs and verifies the chip, and must end with `Play svf succeeded`. The delays in the file alone take 12 seconds, and a good run took 18.
+
+**Remove the jumper on J3 pins 1–2 before programming, and put it back afterwards** (see "JTAG pins" under Known issues).
 
 If the CPLD source changes, export a new SVF from the new `.jed` file with ATMISP 7 first.
 
@@ -190,7 +201,8 @@ Go by the label printed on the board: the board marked v1.1.0 is the **first** v
 ## Known issues
 
 - **V1.0 boards only (marked v1.1.0): U17 (74HC93) has the wrong footprint.** That PCB has a 10-pin footprint for this 14-pin part, and its ÷8 output is not connected, so the DC319s get no baud clock. Workaround: leave U17 off the board and wire a 614.4 kHz oscillator (4.9152 MHz ÷ 8) to the net joining U7 pin 32 and U8 pin 32. V1.1 boards have the correct 14-pin footprint: fit U17 and the 4.9152 MHz oscillator (P14) as normal.
-- **All boards: the CPU can power up with its cache bypass set.** The cache control register (17777746) reads `001000` after power-on. The CPLD (`-02` and `-03`) can't finish memory reads in that state, so every RAM location shows `?` in ODT. Clear the register once after each power-on, as described below. The boot ROM does this itself.
+- **All boards: the CPU can power up with its cache bypass set.** The cache control register (17777746) reads `001000` after power-on. The CPLD (`-02`, `-03`, `-05` and `-07`) can't finish memory reads in that state, so every RAM location shows `?` in ODT. Clear the register once after each power-on, as described below. The boot ROM does this itself.
+- **JTAG pins (all boards): TCK, TMS and TDI on J3 float when no programmer is connected.** There are no resistors on them. Noise can then clock the CPLD's JTAG logic, which can take its pins away from the design until the next power-off. This was proven on the disk card, which has the same circuit. Workaround: with the power off, fit a jumper on **J3 pins 1–2** (TCK to GND). Never put it on pins 3–4. Remove it before programming. A permanent fix, not yet built: 4.7 kΩ from TCK (1) to GND (2), and 10 kΩ from TMS (5) and from TDI (9) to VCC (4).
 
 ## Bring-up and checkout
 
@@ -371,16 +383,23 @@ If this halts the CPU, the board is fine and the terminal program isn't sending 
 | Reset or power-on only sometimes reaches `@` | C57 must be 470 pF, not 100 nF (marked 104). On a scope, U3 pin 33 should rise to 5 V within about 10 µs when reset ends |
 | BREAK does nothing | J2 on 2–3, then "Halting a program with BREAK" above |
 | `?` when reading RAM, but 17777750 reads correctly | 17777746 must be `000000` (step 3) |
-| A program hangs when it changes 17777746 | It forces cache misses or bypasses the cache, which the CPLD can't handle before `-04`. See "When to use `-04`" above |
+| A program hangs when it changes 17777746 | It forces cache misses or bypasses the cache, which only `-04` and `-06` are meant to handle. See "When to use `-06`" above |
 | Low bytes right, high bytes wrong | U32 (74LS32). At the `@` prompt all the RAM chip selects should be above 3 V. An output stuck low keeps one RAM chip selected all the time |
 | Low bytes wrong, high bytes right | The same check on U31 |
 | Correct in ODT, but programs stop at their first address | J2 is open: fit it on 1–2 |
 | A card's registers can be read, but its DMA or interrupts fail | The grant chain: slot order, no empty slots, and JP3 and JP4 on the backplane |
+| Disk errors, `?MON-F-Inv chan`, or wrong data from a DMA card | The CPLD must hold `-05` or later, and the jumper must be on J3 pins 1–2. Then run the disk card's `burst` test |
+| 2.11BSD programs crash with `IOT trap` or `Bus error` | The CPLD must hold `-07`, and the disk card firmware must be `v2.0.0-TH-D11` or later |
+| `shutdown` in 2.11BSD only prints its usage message | The kernel needs the patch. See "2.11BSD kernel patch for the DCJ11" below |
 | `165000/` in ODT shows random values | That address is RAM. Use `17765000/` |
 
 ### Status
 
-As of 2026-12-27, steps 1 to 9 have been completed on a V1.0 board, with the U17 workaround, `PDP11V23-03` in the CPLD and 470 pF for C57. All the boot ROM menu checks that need no disk pass (`T`, `0` and `O`), 20 of 20 resets and 10 of 10 power-ons reached ODT, and BREAK halts the CPU. The V1.1 board has not been tested yet, so U17 and P14 have not been proven as the baud clock source. The time-of-year clock can be set and read with a small test program. The second serial line passes a loopback test of data, BREAK and both interrupts. RT-11 V5.7 boots, reads and writes over that line from a TU58 tape emulator ([tu58em](https://github.com/AK6DN/tu58em)) on a Linux PC, and files copied between two tapes match the original byte for byte. The boot program for this is typed in through ODT; it is not in the boot ROM. XXDP V2.5 boots the same way: its multiply test passes, and the `MEMX` memory test completed a pass over 3,840 KB of RAM with no errors, after a one-instruction patch for the cache limitation described under "When to use `-04`". Booting from disk (step 10) has not been tested yet.
+As of 2026-12-27, steps 1 to 9 have been completed on a V1.0 board, with the U17 workaround, `PDP11V23-03` in the CPLD at that time, and 470 pF for C57. All the boot ROM menu checks that need no disk pass (`T`, `0` and `O`), 20 of 20 resets and 10 of 10 power-ons reached ODT, and BREAK halts the CPU. The V1.1 board has not been tested yet, so U17 and P14 have not been proven as the baud clock source. The time-of-year clock can be set and read with a small test program. The second serial line passes a loopback test of data, BREAK and both interrupts. RT-11 V5.7 boots, reads and writes over that line from a TU58 tape emulator ([tu58em](https://github.com/AK6DN/tu58em)) on a Linux PC, and files copied between two tapes match the original byte for byte. The boot program for this is typed in through ODT; it is not in the boot ROM. XXDP V2.5 boots the same way: its multiply test passes, and the `MEMX` memory test completed a pass over 3,840 KB of RAM with no errors, after a one-instruction patch for the cache limitation described under "When to use `-06`".
+
+As of 2026-12-30, RT-11 V5.7 also boots from the DISKEmu64 card (step 10). With `PDP11V23-05` in the CPLD and the J3 jumper on both boards, five of five power-cycled boots were clean, and comparing a large file with itself found no differences. Three more boots with the card firmware of that day (`v2.0.0-TH-D8`) were also clean.
+
+As of 2026-12-31, 2.11BSD also runs from the disk card, with `PDP11V23-07`, card firmware `v2.0.0-TH-D11` and the changed kernel. It goes multi-user, checksums of its program files are right, 50 copies of the kernel file compared equal, and `shutdown -h now` stops it properly. A longer run, RT-11 with `-07`, RSTS/E and RSX-11M-PLUS are still to do.
 
 ## Building disk images
 
@@ -388,9 +407,9 @@ The easiest way to get an operating system onto the [DISKEmu64](https://github.c
 
 | System | Status |
 |---|---|
-| RT-11 V5.7 | These steps were used to build an image, and it boots in SIMH 3.9. Not yet tried on the real hardware |
+| RT-11 V5.7 | These steps were used to build an image. It boots in SIMH 3.9, and from the disk card on a real CPU V2-3TH |
 | RSTS/E V10.1 | These steps were used to build an image, and it boots in SIMH 3.9. Not yet tried on the real hardware |
-| 2.11BSD, patch level 500 | These steps were used to build an image, and it boots in SIMH 3.9. Not yet tried on the real hardware |
+| 2.11BSD, patch level 500 | These steps were used to build an image. It boots in SIMH 3.9, and from the disk card on a real CPU V2-3TH |
 
 RT-11 and RSTS/E are licensed software. Read the terms that come with the kit, and don't publish the images.
 
@@ -612,12 +631,16 @@ cp -p /unix /genunix
 cd /sys/conf
 sed "s/^NKL.*/NKL 2/" <GENERIC >PDP11HACK
 ./config PDP11HACK
+cd ../sys
+sed "s/((nt - 1) << 8)/(nt << 8)/" <kern_mman.c >k.n; cp k.n kern_mman.c; rm k.n
 cd ../PDP11HACK; make all
 cp unix /unix; chmod 644 /unix
 cd /etc
 sed "s/^# cn/cn/" dtab >dtab.n; cp dtab.n dtab; rm dtab.n
 sed "/^ttyl1/s/off secure/on secure/" ttys >ttys.n; cp ttys.n ttys; rm ttys.n
 ```
+
+The `sed` line that changes `kern_mman.c` is needed for the real board. See "2.11BSD kernel patch for the DCJ11" below.
 
 **6. Set the host name.** In `/etc/rc.conf`, change `rc_configured` to `YES`, and remove the `# ` in front of the `hostname` line. Replace the name with your own.
 
@@ -631,6 +654,53 @@ sed "/^ttyl1/s/off secure/on secure/" ttys >ttys.n; cp ttys.n ttys; rm ttys.n
 - Always shut down with `shutdown -h now` before turning the power off, and wait for `halting`.
 
 If the new kernel doesn't start, enter `ra(0,0)genunix` at the `:` prompt to use the original.
+
+### 2.11BSD kernel patch for the DCJ11
+
+Every 2.11BSD image used on the real board needs this patch. It is part of step 5 above. This section describes it in full, for images that were made in another way.
+
+**Symptom:** `shutdown` only prints its usage message. Without the patch it failed 128 times out of 128 on the real board, although the same image works in SIMH. Other programs can fail in the same way.
+
+**Cause:**
+
+1. The DCJ11 reads ahead past the last instruction of a program and hits the end of its code area. It ignores that error, as its manual says, but still records it in MMR0. This freezes MMR1 and MMR2.
+2. When the program's stack grows next, the kernel reads the restart address from MMR2. It gets the old address and restarts the program at the wrong instruction.
+
+This was found by reading the kernel's saved copies of the three registers after a failure. No earlier report of it was found. Only programs whose last code word is executed are affected.
+
+**Fix:** make the code area one 64-byte block longer than the program, so that reading ahead stays inside it. A program whose code ends exactly on an 8 KB boundary is not covered.
+
+**In the source** (`estabur()` in `/usr/src/sys/sys/kern_mman.c`), change this line and build a new kernel:
+
+```
+before:  *dp++ = ((nt - 1) << 8) | xrw | TX;
+after:   *dp++ = (nt << 8) | xrw | TX;
+```
+
+**In a finished kernel,** without building a new one. The addresses are right for the patch level 500 `GENERIC` kernel, and for one built as in step 5 but without the source change. Log in as `root` and save a copy first:
+
+```
+mount /usr                  (only in single-user mode)
+cp /unix /unix.old
+adb -w /unix
+```
+
+Enter these lines in `adb`:
+
+```
+014602?i
+014604?w 0
+014602?i
+$q
+```
+
+The first line must show `add     $0177400,r0`. **If it shows anything else, enter `$q` and don't change anything:** the kernel is a different one, so use the source change. After the change the same line shows `add     $0,r0`. Then check the file:
+
+```
+cmp -l /unix /unix.old
+```
+
+It must print exactly one line, `6582   0 377`. Enter `sync` and `halt`, and boot again. To test it, enter `/sbin/shutdown -k +200`, which only pretends to shut down: it should print `Shutdown at` and a time. If the patched kernel doesn't start, enter `ra(0,0)unix.old` at the `:` prompt.
 
 ### Copying to the SD card
 
