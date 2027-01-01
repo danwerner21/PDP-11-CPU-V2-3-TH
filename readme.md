@@ -82,14 +82,14 @@ At power-up the board starts in console ODT (power-up mode 01). The boot ROM is 
 | JP6 | Line-clock frequency: 50 Hz or 60 Hz |
 | JP3 / JP4 | +5 V on the serial header for the SLU / console |
 | J10 / J11 | Baud rate selection for the console / SLU |
-| J3 | CPLD JTAG programming header (10-pin). The JTAG inputs have no resistors: see "JTAG pins" under Known issues |
+| J3 | CPLD JTAG programming header (10-pin). Before PCB V1.2 the JTAG inputs have no resistors: see "V1.0 and V1.1 boards: TCK, TMS and TDI" under Known issues |
 
 ## Building
 
 ### Notes on parts
 
 - **DS1233:** use the **DS1233-5** (TO-92 pinout 1 = GND, 2 = RST, 3 = VCC). The DS1233**M** has a different pinout.
-- **C57 (reset capacitor):** fit **470 pF**, not the 0.01 uF shown on the schematic. Anything from 220 pF to 1 nF works. The DS1233 only pulls reset high through a weak internal resistor (about 5k), so a larger capacitor makes reset rise slowly and the DCJ11 starts unreliably. On the first board a 100 nF part (marked 104) was fitted by mistake and only 6 of 20 resets reached ODT; with 470 pF, 20 of 20 did.
+- **C57 (reset capacitor):** fit **470 pF**. The schematics and boards before V1.2 say 0.01 uF, which is wrong. Anything from 220 pF to 1 nF works. The DS1233 only pulls reset high through a weak internal resistor (about 5k), so a larger capacitor makes reset rise slowly and the DCJ11 starts unreliably. On the first board a 100 nF part (marked 104) was fitted by mistake and only 6 of 20 resets reached ODT; with 470 pF, 20 of 20 did.
 - **Oscillator (P14):** a full-size 14-pin can or a half-size 8-pin can. Fit the half-size part at the pin-1 end of the footprint.
 - **ATF1508AS:** use the **ATF1508AS-10JU84** (PLCC-84) in a through-hole PLCC socket.
 - **U20 must be a 74HCT00, not a 74HC00.** The bus lines are terminated to 3.3 V, which is below the HC logic-high threshold.
@@ -162,7 +162,7 @@ Leave the other leads unconnected. The cable does not power the board. Its LED t
 6. Right-click the empty area, choose **Add Xilinx Device**, and select `CPLD source/PDP11V23-07.SVF`. (`PDP11V23-05.SVF`, `PDP11V23-03.SVF` and `PDP11V23.SVF`, which holds `-02`, are older versions without the write fix.)
 7. Right-click the SVF and choose **Execute XSVF/SVF**. The file erases, programs and verifies the chip, and must end with `Play svf succeeded`. The delays in the file alone take 12 seconds, and a good run took 18.
 
-**Remove the jumper on J3 pins 1–2 before programming, and put it back afterwards** (see "JTAG pins" under Known issues).
+**V1.0 and V1.1 boards: remove the jumper on J3 pins 1–2 before programming, and put it back afterwards** (see "V1.0 and V1.1 boards: TCK, TMS and TDI" under Known issues). V1.2 boards don't need the jumper.
 
 If the CPLD source changes, export a new SVF from the new `.jed` file with ATMISP 7 first.
 
@@ -191,18 +191,19 @@ The board does not connect the grant inputs (A12 and C11), so it can't sit in th
 
 ## PCB versions
 
-| Version | Silkscreen label | Fabrication files | U17 |
-|---|---|---|---|
-| V1.0 | **v1.1.0**, 11/29/2026 | `hardware/gerberV1.zip` | Wrong footprint, needs the workaround below |
-| V1.1 | **v1.1.1**, 12/25/2026 | `hardware/gerberV1.1.zip` | Corrected |
+| Version | Silkscreen label | Fabrication files | U17 | Resistors on J3 |
+|---|---|---|---|---|
+| V1.0 | **v1.1.0**, 11/29/2026 | `hardware/gerberV1.zip` | Wrong footprint, needs the workaround below | None, needs the jumper |
+| V1.1 | **v1.1.1**, 12/25/2026 | `hardware/gerberV1.1.zip` | Corrected | None, needs the jumper |
+| V1.2 | **v1.2**, 12/31/2026 | `hardware/gerberV1.2.zip` | Corrected | R22, R23, R24 |
 
-Go by the label printed on the board: the board marked v1.1.0 is the **first** version. No other parts or connections changed between the two. Order new boards from `gerberV1.1.zip`.
+Go by the label printed on the board: the board marked v1.1.0 is the **first** version. V1.2 adds three resistors to the JTAG header and corrects the printed value of C57. Nothing else changed between the versions. **Order new boards from `gerberV1.2.zip`.** V1.2 passes the KiCad design checks, but has not been built yet.
 
 ## Known issues
 
-- **V1.0 boards only (marked v1.1.0): U17 (74HC93) has the wrong footprint.** That PCB has a 10-pin footprint for this 14-pin part, and its ÷8 output is not connected, so the DC319s get no baud clock. Workaround: leave U17 off the board and wire a 614.4 kHz oscillator (4.9152 MHz ÷ 8) to the net joining U7 pin 32 and U8 pin 32. V1.1 boards have the correct 14-pin footprint: fit U17 and the 4.9152 MHz oscillator (P14) as normal.
+- **V1.0 boards only (marked v1.1.0): U17 (74HC93) has the wrong footprint.** That PCB has a 10-pin footprint for this 14-pin part, and its ÷8 output is not connected, so the DC319s get no baud clock. Workaround: leave U17 off the board and wire a 614.4 kHz oscillator (4.9152 MHz ÷ 8) to the net joining U7 pin 32 and U8 pin 32. V1.1 and later boards have the correct 14-pin footprint: fit U17 and the 4.9152 MHz oscillator (P14) as normal.
 - **All boards: the CPU can power up with its cache bypass set.** The cache control register (17777746) reads `001000` after power-on. The CPLD (`-02`, `-03`, `-05` and `-07`) can't finish memory reads in that state, so every RAM location shows `?` in ODT. Clear the register once after each power-on, as described below. The boot ROM does this itself.
-- **JTAG pins (all boards): TCK, TMS and TDI on J3 float when no programmer is connected.** There are no resistors on them. Noise can then clock the CPLD's JTAG logic, which can take its pins away from the design until the next power-off. This was proven on the disk card, which has the same circuit. Workaround: with the power off, fit a jumper on **J3 pins 1–2** (TCK to GND). Never put it on pins 3–4. Remove it before programming. A permanent fix, not yet built: 4.7 kΩ from TCK (1) to GND (2), and 10 kΩ from TMS (5) and from TDI (9) to VCC (4).
+- **V1.0 and V1.1 boards: TCK, TMS and TDI on J3 float when no programmer is connected.** There are no resistors on them. Noise can then clock the CPLD's JTAG logic, which can take its pins away from the design until the next power-off. This was proven on the disk card, which has the same circuit. Workaround: with the power off, fit a jumper on **J3 pins 1–2** (TCK to GND). Never put it on pins 3–4. Remove it before programming. Or solder a 4.7 kΩ resistor between pins 1 and 2 on the back of the board; it can stay there while you program. V1.2 boards have the permanent fix: 4.7 kΩ from TCK to GND (R24), and 10 kΩ from TMS (R23) and from TDI (R22) to VCC.
 
 ## Bring-up and checkout
 
@@ -388,18 +389,18 @@ If this halts the CPU, the board is fine and the terminal program isn't sending 
 | Low bytes wrong, high bytes right | The same check on U31 |
 | Correct in ODT, but programs stop at their first address | J2 is open: fit it on 1–2 |
 | A card's registers can be read, but its DMA or interrupts fail | The grant chain: slot order, no empty slots, and JP3 and JP4 on the backplane |
-| Disk errors, `?MON-F-Inv chan`, or wrong data from a DMA card | The CPLD must hold `-05` or later, and the jumper must be on J3 pins 1–2. Then run the disk card's `burst` test |
+| Disk errors, `?MON-F-Inv chan`, or wrong data from a DMA card | The CPLD must hold `-05` or later. On V1.0 and V1.1 boards, the jumper must be on J3 pins 1–2. Then run the disk card's `burst` test |
 | 2.11BSD programs crash with `IOT trap` or `Bus error` | The CPLD must hold `-07`, and the disk card firmware must be `v2.0.0-TH-D11` or later |
 | `shutdown` in 2.11BSD only prints its usage message | The kernel needs the patch. See "2.11BSD kernel patch for the DCJ11" below |
 | `165000/` in ODT shows random values | That address is RAM. Use `17765000/` |
 
 ### Status
 
-As of 2026-12-27, steps 1 to 9 have been completed on a V1.0 board, with the U17 workaround, `PDP11V23-03` in the CPLD at that time, and 470 pF for C57. All the boot ROM menu checks that need no disk pass (`T`, `0` and `O`), 20 of 20 resets and 10 of 10 power-ons reached ODT, and BREAK halts the CPU. The V1.1 board has not been tested yet, so U17 and P14 have not been proven as the baud clock source. The time-of-year clock can be set and read with a small test program. The second serial line passes a loopback test of data, BREAK and both interrupts. RT-11 V5.7 boots, reads and writes over that line from a TU58 tape emulator ([tu58em](https://github.com/AK6DN/tu58em)) on a Linux PC, and files copied between two tapes match the original byte for byte. The boot program for this is typed in through ODT; it is not in the boot ROM. XXDP V2.5 boots the same way: its multiply test passes, and the `MEMX` memory test completed a pass over 3,840 KB of RAM with no errors, after a one-instruction patch for the cache limitation described under "When to use `-06`".
+As of 2026-12-27, steps 1 to 9 have been completed on a V1.0 board, with the U17 workaround, `PDP11V23-03` in the CPLD at that time, and 470 pF for C57. All the boot ROM menu checks that need no disk pass (`T`, `0` and `O`), 20 of 20 resets and 10 of 10 power-ons reached ODT, and BREAK halts the CPU. No V1.1 or V1.2 board has been tested yet, so U17 and P14 have not been proven as the baud clock source. The time-of-year clock can be set and read with a small test program. The second serial line passes a loopback test of data, BREAK and both interrupts. RT-11 V5.7 boots, reads and writes over that line from a TU58 tape emulator ([tu58em](https://github.com/AK6DN/tu58em)) on a Linux PC, and files copied between two tapes match the original byte for byte. The boot program for this is typed in through ODT; it is not in the boot ROM. XXDP V2.5 boots the same way: its multiply test passes, and the `MEMX` memory test completed a pass over 3,840 KB of RAM with no errors, after a one-instruction patch for the cache limitation described under "When to use `-06`".
 
 As of 2026-12-30, RT-11 V5.7 also boots from the DISKEmu64 card (step 10). With `PDP11V23-05` in the CPLD and the J3 jumper on both boards, five of five power-cycled boots were clean, and comparing a large file with itself found no differences. Three more boots with the card firmware of that day (`v2.0.0-TH-D8`) were also clean.
 
-As of 2026-12-31, 2.11BSD also runs from the disk card, with `PDP11V23-07`, card firmware `v2.0.0-TH-D11` and the changed kernel. It goes multi-user, checksums of its program files are right, 50 copies of the kernel file compared equal, and `shutdown -h now` stops it properly. A longer run, RT-11 with `-07`, RSTS/E and RSX-11M-PLUS are still to do.
+As of 2026-12-31, 2.11BSD also runs from the disk card, with `PDP11V23-07`, card firmware `v2.0.0-TH-D11` and the changed kernel. It goes multi-user, checksums of its program files are right, 50 copies of the kernel file compared equal, and `shutdown -h now` stops it properly. RT-11 passes with the same setup: a 3.5 MB file was copied twice, and the copies still matched the original after a power cycle. A run of many hours, RSTS/E and RSX-11M-PLUS are still to do.
 
 ## Building disk images
 
@@ -715,7 +716,7 @@ One card can hold several images. Change the `attach` line to choose the system.
 
 ## Bill of materials
 
-Checked against the schematic for PCB V1.1 (2026-12-25). All parts are through-hole. Check quantities against your KiCad BOM export before ordering.
+Checked against the schematic for PCB V1.1 (2026-12-25), with the changes for V1.2 (2026-12-31). All parts are through-hole. Check quantities against your KiCad BOM export before ordering.
 
 ### Integrated circuits
 
@@ -755,7 +756,7 @@ Checked against the schematic for PCB V1.1 (2026-12-25). All parts are through-h
 | 11 | C34–C40, C42–C45 | 4.7 µF | Ceramic or tantalum |
 | 1 | C13 | 10 µF | Tantalum, LM1117 output capacitor |
 | 2 | C1, C2 | 68 pF | Ceramic, crystal load |
-| 1 | C57 | **470 pF** (marked 471) | Ceramic, reset filter. The schematic still says 0.01 uF; see the note on C57 under DS1233 |
+| 1 | C57 | **470 pF** (marked 471) | Ceramic, reset filter. Boards before V1.2 are marked 0.01 uF; see "Notes on parts" |
 
 ### Resistors (1/4 W)
 
@@ -764,6 +765,8 @@ Checked against the schematic for PCB V1.1 (2026-12-25). All parts are through-h
 | 13 | R6, R7, R9–R11, R13–R17, R19, R20, R28 | 120 Ω | Bus terminators to VDD (3.3 V) |
 | 8 | R3, R4, R5, R12, R18, R21, R26, R27 | 1 kΩ | DCJ11 pull-ups/pull-downs |
 | 2 | R2, R8 | 330 Ω | LED current limit |
+| 2 | R22, R23 | 10 kΩ | JTAG pull-ups for TDI and TMS, V1.2 boards only |
+| 1 | R24 | 4.7 kΩ | JTAG pull-down for TCK, V1.2 boards only |
 | 1 | R1 | 1 MΩ | Crystal bias |
 
 ### LEDs, switches and battery

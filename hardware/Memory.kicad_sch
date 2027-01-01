@@ -6,8 +6,8 @@
 	(paper "A3")
 	(title_block
 		(title "Modular PDP-11/Hack CPU V2-3TH")
-		(date "2026-11-29")
-		(rev "1")
+		(date "2026-12-31")
+		(rev "1.2")
 		(comment 2 "Through hole revision by Dan Werner")
 		(comment 3 "DCJ11 CPU and ATF1508 CPLD")
 		(comment 4 "Derived from a design by Peter Schranz 2026")

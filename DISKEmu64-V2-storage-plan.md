@@ -68,7 +68,7 @@ The Q-bus side stays as it is on v1.1-TH: same CPLD designs and pinouts, plus mo
 - **One storage driver interface.** Nearly all disk access already goes through three routines: read a block, write a block, and transfer several blocks. V2 adds start-up and media-change to that list, and each board supplies its own version.
 - **The multi-block routine needs care.** It moves data straight between the card and Q-bus DMA, so each board needs its own.
 - **Fewer Nano modifications.** The crystal pins are still needed as I/O, but the board layout should make every other change as simple as possible.
-- **Fixes from v1.1-TH.** Collect anything found during its bring-up before starting a V2 layout.
+- **Fixes from v1.1-TH.** Collect anything found during its bring-up before starting a V2 layout. The JTAG resistors on J3 are already on the v1.2-TH board (R6, R7, R11), so copy them. The Nano's position has not changed there.
 
 ### Controller and mounting
 

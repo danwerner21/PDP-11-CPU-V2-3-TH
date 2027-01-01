@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "Modular PDP-11/Hack CPU V2-3TH")
-		(date "2026-11-29")
-		(rev "1")
+		(date "2026-12-31")
+		(rev "1.2")
 		(comment 2 "Through hole revision by Dan Werner")
 		(comment 3 "DCJ11 CPU and ATF1508 CPLD")
 		(comment 4 "Derived from a design by Peter Schranz 2026")
@@ -7071,6 +7071,12 @@
 		(uuid "7fcb1894-e839-4c31-97c3-8a9a244854f1")
 	)
 	(junction
+		(at 39.37 116.84)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "835ea5a9-8f95-4047-948c-4a8284438c29")
+	)
+	(junction
 		(at 102.87 182.88)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -7151,6 +7157,16 @@
 	(no_connect
 		(at 210.82 60.96)
 		(uuid "bf9741f3-bced-41a6-ad7b-1f4a12819794")
+	)
+	(wire
+		(pts
+			(xy 35.56 121.92) (xy 39.37 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0167c11d-2616-4343-a38c-d0e7c1bda142")
 	)
 	(wire
 		(pts
@@ -7544,6 +7560,16 @@
 	)
 	(wire
 		(pts
+			(xy 27.94 127) (xy 21.59 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2625737b-9f76-4611-a890-00971ed025db")
+	)
+	(wire
+		(pts
 			(xy 199.39 67.31) (xy 210.82 67.31)
 		)
 		(stroke
@@ -7584,6 +7610,16 @@
 	)
 	(wire
 		(pts
+			(xy 39.37 116.84) (xy 39.37 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2e10036a-bf29-4134-aba1-050c96be0497")
+	)
+	(wire
+		(pts
 			(xy 36.83 24.13) (xy 36.83 26.67)
 		)
 		(stroke
@@ -7611,6 +7647,16 @@
 			(type default)
 		)
 		(uuid "2fe98c14-4742-4569-a603-68c5f1effe14")
+	)
+	(wire
+		(pts
+			(xy 35.56 116.84) (xy 39.37 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3480cbc7-15eb-464e-b8fe-486a810b331f")
 	)
 	(wire
 		(pts
@@ -7884,6 +7930,16 @@
 	)
 	(wire
 		(pts
+			(xy 39.37 111.76) (xy 39.37 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4fdaec54-13b5-46f5-8163-b10542eea6e4")
+	)
+	(wire
+		(pts
 			(xy 187.96 113.03) (xy 210.82 113.03)
 		)
 		(stroke
@@ -7941,6 +7997,16 @@
 			(type default)
 		)
 		(uuid "5604fe65-2291-4e4b-a368-9f629b0618c9")
+	)
+	(wire
+		(pts
+			(xy 27.94 121.92) (xy 21.59 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "59655700-7609-4f10-84ac-ae449834e781")
 	)
 	(wire
 		(pts
@@ -8414,6 +8480,16 @@
 	)
 	(wire
 		(pts
+			(xy 39.37 127) (xy 39.37 129.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9681bfc7-ea08-4540-8b40-8d7461879720")
+	)
+	(wire
+		(pts
 			(xy 134.62 120.65) (xy 147.32 120.65)
 		)
 		(stroke
@@ -8571,6 +8647,26 @@
 			(type default)
 		)
 		(uuid "ad723dff-18c7-4cc6-bce6-ff1ad63df769")
+	)
+	(wire
+		(pts
+			(xy 35.56 127) (xy 39.37 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "adc9ea66-2cf1-468c-9632-a343dd4ae2ca")
+	)
+	(wire
+		(pts
+			(xy 27.94 116.84) (xy 21.59 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aeffb7de-cf93-4e6b-9655-09c6b1c352e0")
 	)
 	(wire
 		(pts
@@ -9351,6 +9447,16 @@
 			(justify left bottom)
 		)
 		(uuid "0ea71fc2-94c9-41cc-950d-51550e85f229")
+	)
+	(label "TCK"
+		(at 21.59 127 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "120f974a-c198-4897-bbdf-44bad44c19cc")
 	)
 	(label "DAL9"
 		(at 245.11 102.87 180)
@@ -10382,6 +10488,16 @@
 		)
 		(uuid "cf5f49e0-a709-45f0-b319-3e2badbf3dfe")
 	)
+	(label "TDI"
+		(at 21.59 116.84 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d02e6823-01bb-416e-8667-616f90557b9c")
+	)
 	(label "BA21"
 		(at 270.51 152.4 180)
 		(effects
@@ -10401,6 +10517,16 @@
 			(justify left bottom)
 		)
 		(uuid "d7a7a6ba-8aed-485d-8083-c985cd07a933")
+	)
+	(label "TMS"
+		(at 21.59 121.92 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d8efc078-e739-45c0-b814-e9181f841dd6")
 	)
 	(label "BS0"
 		(at 147.32 102.87 180)
@@ -11053,6 +11179,84 @@
 			(justify right)
 		)
 		(uuid "f351c27c-4a1b-4cfc-bf2e-db8132a5587f")
+	)
+	(symbol
+		(lib_id "power:VCC")
+		(at 39.37 111.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "0811dee2-f326-4161-a189-bf1ef2a1d508")
+		(property "Reference" "#PWR0200"
+			(at 39.37 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VCC"
+			(at 39.37 106.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 39.37 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 39.37 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VCC\""
+			(at 39.37 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2dc858b1-8a2f-43f6-973c-2336519db9b1")
+		)
+		(instances
+			(project "PDP-11-CPU-V2-3"
+				(path "/84968fd0-ae67-4222-87b4-f9a6ce2da43c/39fe0e0c-e034-45f9-b135-5688abea5ee7"
+					(reference "#PWR0200")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(symbol
 		(lib_id "74xx:74LS38")
@@ -11865,6 +12069,84 @@
 			(project "PDP-11-CPU-V2-3"
 				(path "/84968fd0-ae67-4222-87b4-f9a6ce2da43c/39fe0e0c-e034-45f9-b135-5688abea5ee7"
 					(reference "#PWR08")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 39.37 129.54 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "32104b71-896c-426d-9a74-85a7103c176a")
+		(property "Reference" "#PWR0201"
+			(at 39.37 135.89 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 39.37 134.62 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 39.37 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 39.37 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 39.37 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a5d98e4c-21f9-4f7d-b4a9-fbd451bb49f3")
+		)
+		(instances
+			(project "PDP-11-CPU-V2-3"
+				(path "/84968fd0-ae67-4222-87b4-f9a6ce2da43c/39fe0e0c-e034-45f9-b135-5688abea5ee7"
+					(reference "#PWR0201")
 					(unit 1)
 				)
 			)
@@ -14432,6 +14714,87 @@
 	)
 	(symbol
 		(lib_id "Device:R")
+		(at 31.75 127 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "dfdd1a50-bb02-4c89-86dc-ab38a9470309")
+		(property "Reference" "R24"
+			(at 33.02 127 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "4k7"
+			(at 33.02 129.54 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Custom:STD_DDW_RESISTOR"
+			(at 31.75 128.778 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 31.75 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 31.75 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f8cbb40b-160f-4a42-9eef-ace547c51876")
+		)
+		(pin "2"
+			(uuid "9bb59ba7-b00a-4d94-b72d-5ea2c57adb0d")
+		)
+		(instances
+			(project "PDP-11-CPU-V2-3"
+				(path "/84968fd0-ae67-4222-87b4-f9a6ce2da43c/39fe0e0c-e034-45f9-b135-5688abea5ee7"
+					(reference "R24")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
 		(at 184.15 90.17 90)
 		(unit 1)
 		(body_style 1)
@@ -15111,6 +15474,87 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 31.75 121.92 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f53c6648-46e6-4a9e-9fe7-f0c0b391b8f1")
+		(property "Reference" "R23"
+			(at 33.02 121.92 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 33.02 124.46 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Custom:STD_DDW_RESISTOR"
+			(at 31.75 123.698 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 31.75 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 31.75 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9b9b3ed3-0fba-4177-9112-70db2a6022f4")
+		)
+		(pin "2"
+			(uuid "52d5364f-4a21-479f-8e55-779c8731445b")
+		)
+		(instances
+			(project "PDP-11-CPU-V2-3"
+				(path "/84968fd0-ae67-4222-87b4-f9a6ce2da43c/39fe0e0c-e034-45f9-b135-5688abea5ee7"
+					(reference "R23")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Jumper:SolderJumper_3_Bridged12")
 		(at 162.56 87.63 270)
 		(unit 1)
@@ -15190,6 +15634,87 @@
 			(project "PDP-11-CPU-V2-3"
 				(path "/84968fd0-ae67-4222-87b4-f9a6ce2da43c/39fe0e0c-e034-45f9-b135-5688abea5ee7"
 					(reference "JP2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 31.75 116.84 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "fb2fa2d4-bf3c-43e1-9c4f-eefa506d574c")
+		(property "Reference" "R22"
+			(at 33.02 116.84 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 33.02 119.38 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Custom:STD_DDW_RESISTOR"
+			(at 31.75 118.618 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 31.75 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 31.75 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "036c556f-32ae-4699-9d25-2e10439b8b10")
+		)
+		(pin "2"
+			(uuid "5dfd5396-0ca5-4283-98a9-dbc29f2dffed")
+		)
+		(instances
+			(project "PDP-11-CPU-V2-3"
+				(path "/84968fd0-ae67-4222-87b4-f9a6ce2da43c/39fe0e0c-e034-45f9-b135-5688abea5ee7"
+					(reference "R22")
 					(unit 1)
 				)
 			)
