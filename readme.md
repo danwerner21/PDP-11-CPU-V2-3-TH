@@ -2,6 +2,8 @@
 
 A through-hole, hand-solderable revision of the **Modular PDP-11/Hack CPU board V2-3**: a DCJ11-based PDP-11 single-board computer for the QBUS64 backplane.
 
+![PDP-11](images/pdp11.jpg)
+
 ## Attribution
 
 This board is derived from the **PDP-11/Hack CPU board V2-3, designed by Peter Schranz (cbscpe)**. The architecture, the DCJ11 interface, the bus interface, the on-board I/O design, and the CPLD logic (`PDP11V23-01.PLD`) are his work. All credit for the original design belongs to him.
