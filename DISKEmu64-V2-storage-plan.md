@@ -29,7 +29,7 @@ The plan has three parts:
 
 **Next board: serial and printer.** Its CPLD design fits and passes simulation (2027-01-01), so it can go to schematic and layout. General I/O is a good second board for the same order. The boot ROM expansion waits until the current hardware tests are finished.
 
-Recommended storage order: fit an industrial card in the current SD board, prototype USB with a cheap module, then build V2-USB or V2-CF, and V2-Floppy last. The serial board does not depend on any of this and can be built at any time. The Ethernet board and the V2 layouts should wait until the A16-A21 first-read fault on the disk card is explained. Firmware D11 works around it.
+Recommended storage order: fit an industrial card in the current SD board, prototype USB with a cheap module, then build V2-USB or V2-CF, and V2-Floppy last. The serial board does not depend on any of this and can be built at any time. The Ethernet board and the V2 layouts no longer have to wait for the A16-A21 first-read fault: its cause was in the CPU board's CPLD, and `PDP11V23-08` fixes it (2027-01-01). All DMA cards should be used with `-08` or later.
 
 ## Media lifespan
 
@@ -496,7 +496,7 @@ These are not needed for a complete system, and are not in the order of work.
 
 Each stage ends with a check that must pass before the next one starts.
 
-1. **Finish v1.1-TH.** RT-11, RSTS/E, 2.11BSD and RSX-11M-PLUS all boot and pass their first tests (2027-01-01). Left: a run of many hours, and the cause of the A16-A21 first-read fault.
+1. **Finish v1.1-TH.** RT-11, RSTS/E, 2.11BSD and RSX-11M-PLUS all boot and pass their first tests (2027-01-01). A 2.11BSD copy loop ran for about 8.5 hours with no errors reported. The A16-A21 first-read fault is fixed by `PDP11V23-08` on the CPU board; 2.11BSD and RT-11 pass with it, without the firmware workaround. Left: RSTS/E and RSX-11M-PLUS with `-08`.
 2. **Fit an industrial SD card.** Check: the same boot, on the new card.
 3. **Separate the storage driver** in the firmware, still using SD. Check: nothing changes for the PDP-11.
 4. **Prototype USB** with a CH376S module on v1.1-TH. Check: RT-11 boots from a USB stick.
@@ -505,7 +505,9 @@ Each stage ends with a check that must pass before the next one starts.
 7. **Lay out V2-Floppy.** Check: a disk written on it boots, and reads in another machine.
 8. **Emulated tape, then a real tape drive.** Check: a backup restores correctly.
 
-The main risk to the V2 boards is the A16-A21 first-read fault, because they all rely on the same Q-bus side.
+The A16-A21 first-read fault was the main risk to the V2 boards, because they all rely on the same Q-bus side. It is fixed in the CPU board's CPLD, and the Q-bus side of the card needs no change for it. Keep the firmware's extra DMA read in the V2 cards, for CPU boards with a CPLD older than `-08`.
+
+One weakness remains on the CPU board: A16-A21 at the RAM are not driven during the data part of a DMA read. No failure is known. Decide on the U13 change before ordering new CPU boards (see "Known issues" in the [CPU V2-3TH readme](https://github.com/danwerner21/PDP-11-CPU-V2-3-TH)).
 
 ### Serial and printer
 
