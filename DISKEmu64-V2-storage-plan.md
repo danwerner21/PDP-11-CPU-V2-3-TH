@@ -1,6 +1,6 @@
 # PDP-11/Hack ecosystem plan: storage, serial, printer, Ethernet and more
 
-2026-12-25, updated 2026-12-30 · Dan Werner
+2026-12-25, updated 2027-01-01 · Dan Werner
 
 This plan covers three new bus boards (serial and printer, Ethernet, and general I/O), a larger boot ROM, two stand-alone units (a TU58 storage box and a terminal), more disk images, and new versions of the [DISKEmu64 v1.1-TH](https://github.com/danwerner21/DISKEmu64-v5-1a-TH) disk emulator card, which is the boot device for the [CPU V2-3TH](https://github.com/danwerner21/PDP-11-CPU-V2-3-TH). It is exploratory: no design files have been changed for it.
 
@@ -17,7 +17,7 @@ The plan has three parts:
 | V2-USB | Convenient media, and a route to tape | CH376S USB host and USB-A socket; SD socket stays | New block driver | Small |
 | V2-CF | Longest-lived media, simple wiring | CF socket replaces SD; no extra logic expected | New block driver on the shared data bus | Medium |
 | V2-Floppy | Interchangeable media | WD37C65C controller, latch, 34-pin header; SD socket stays | Track and sector driver, formatting, media change | Large |
-| Serial and printer | Terminals, TU58 tape units and a parallel printer | 4 × DC319, one CPLD, bus buffers, RS-232 converters, printer latch and DB-25 | None; CPLD logic only | Medium |
+| Serial and printer | Terminals, TU58 tape units and a parallel printer | 4 × 6402 UART, one CPLD, bus buffers, RS-232 converters, printer latch and DB-25 | None; CPLD logic only | Medium |
 | Ethernet | Networking with DEC's own drivers | DISKEmu64 design with a W5500 in place of SD | DELQA emulation | Large |
 | General I/O | Switches, lights and home-made projects | CPLD, 16-bit input and output latches, headers | None; CPLD logic only | Small to medium |
 | Boot ROM expansion | TU58 boot, clock set and read | None; CPLD change and new ROMs | ROM code | Small to medium |
@@ -27,7 +27,9 @@ The plan has three parts:
 
 **The wear problem can be fixed today without a new board.** An industrial pSLC SD card fits the existing socket and carries a published endurance rating. V2 is then worth building for the media themselves, not as an urgent repair.
 
-Recommended order: get the current SD board booting, fit an industrial card, prototype USB with a cheap module, then build V2-USB or V2-CF, and V2-Floppy last. The serial board does not depend on any of this and can be built at any time. The Ethernet board should wait until the disk card's DMA is proven.
+**Next board: serial and printer.** Its CPLD design fits and passes simulation (2027-01-01), so it can go to schematic and layout. General I/O is a good second board for the same order. The boot ROM expansion waits until the current hardware tests are finished.
+
+Recommended storage order: fit an industrial card in the current SD board, prototype USB with a cheap module, then build V2-USB or V2-CF, and V2-Floppy last. The serial board does not depend on any of this and can be built at any time. The Ethernet board and the V2 layouts should wait until the A16-A21 first-read fault on the disk card is explained. Firmware D11 works around it.
 
 ## Media lifespan
 
@@ -224,7 +226,11 @@ Main unknowns:
 
 ## Serial board
 
-A four-line serial card using the DC319s already in stock, compatible with DEC's DLV11-J (M8043). To software every line is a standard DL11, so terminals, printers and TU58 tape units need no special drivers.
+A four-line serial card, compatible with DEC's DLV11-J (M8043). To software every line is a standard DL11, so terminals, printers and TU58 tape units need no special drivers.
+
+**UART choice (2027-01-01): 6402, not DC319.** DC319s are expensive and hard to find, and the nine in stock are better kept for the CPU V2-3TH and PDP11PC, which need two each. The 6402 is a plain 40-pin UART; the CPLD adds the DL11 registers around it.
+
+**Design files:** `P:\SerialPrinter-TH`. Its README has the pin list, wiring and test results.
 
 **A TU58 may not need this board at all.** The second serial port on the CPU V2-3TH is already at 176500, vector 300, the first DL address after the console and the usual place for a TU58. A TU58 emulator is a program on a PC, so a 5 V USB-to-TTL serial cable is enough, with no RS-232 converter. This was proven on 2026-12-27: RT-11 V5.7 booted over that port from tu58em on a Linux PC, and copied files between two tapes without errors.
 
@@ -241,29 +247,21 @@ The vector shown is for receive; transmit is 4 higher.
 
 ### Hardware
 
-- **4 × DC319**, wired as on the CPU board, with three baud-rate jumpers per line. One 9.8304 MHz oscillator supplies the CPLD, which divides it by 16 for the 614.4 kHz baud clock.
-- **One 84-pin ATF1508AS CPLD** (an ATF1504AS is only enough without the printer port) for the whole bus interface: address decoding, interrupts and vectors, the baud clock divider, and the data path between the bus and the DC319s. See the trial fit below.
+- **4 × 6402 UART.** One 9.8304 MHz oscillator supplies the CPLD and a 74HC4040 divider, which gives 300 to 38400 baud by jumper.
+- **2 × 74HCT244** put each UART's error flags on the bus.
+- **One 84-pin ATF1508AS CPLD** for the whole bus interface: address decoding, the DL11 registers, interrupts and vectors, and the printer port. Two 74HCT245 buffers sit between it and the bus.
 - **RS-232 level converters:** 2 × MAX232 for four lines. RS-422 is not needed, because the TU58 will be an emulator.
 - **Connectors:** four 10-pin headers with DEC's DLV11-J pinout, so original cables fit.
 - **Bus grants:** the CPLD handles the interrupt grant. The card uses no DMA, so connect bus pin A12 directly to A17 to pass the DMA grant to the next card.
 - Fully through-hole.
 
-### CPLD choice
+### CPLD fit
 
-A trial version of the logic was run through the Atmel fitter on 2026-12-25. It has not been simulated or tried on hardware.
+The complete design, with four 6402s and the printer port, was fitted to one ATF1508AS on 2027-01-01. It uses 107 of 128 logic cells and leaves 5 pins free, with the pins locked. The ATF1504AS is too small.
 
-| Option | Pins used | Logic cells used | Result |
-|---|---|---|---|
-| One 84-pin ATF1504AS, no bus buffers | 61 of 64 | 62 of 64 | Fits, almost full |
-| One 84-pin ATF1508AS, same pinout | 61 of 64 | 79 of 128 | Fits, with room for changes |
-| One 84-pin ATF1504AS with two 74HCT245 bus buffers | 45 of 64 | 58 of 64 | Fits; frees pins but few cells |
-| Two 44-pin ATF1504AS with two 74HCT245 bus buffers | 32 and 22 of 32 | 21 and 37 of 64 | Fits |
+The fitted logic passes simulation: every I/O address, all registers, all nine interrupts, false BSYNC edges, the printer, and random traffic on everything at once. It has not run on hardware.
 
-Pin counts include the four JTAG pins. One 44-pin ATF1504AS is not enough, because it has too few pins.
-
-**Lay the board out for one 84-pin socket.** The ATF1504AS and ATF1508AS have the same power and JTAG pins, and the fitter accepted an identical signal pinout on both, so either chip can be fitted. Start with an ATF1508AS during development, because a small logic change could overflow the ATF1504AS. The ATF1504AS is only an option without the printer port described below. The two-chip version is the fallback if only 44-pin parts can be found.
-
-There is no microcontroller and no firmware. The CPLD logic can start from the DC319 and interrupt sections of the CPU board's CPLD, which are proven for the console line.
+There is no microcontroller and no firmware.
 
 ### Parallel printer port
 
@@ -294,7 +292,7 @@ Writing a character clears Ready. The board then sends the character, and sets R
 - **Printer reset:** through a jumper from the bus reset, because it also clears settings made on the printer.
 - **Not supported:** reading data back from the printer (IEEE 1284 modes). Neither the LPV11 nor these uses need it.
 
-**Effect on the CPLD:** the single-chip version without bus buffers has 3 pins free, and the printer port needs at least 4. Use the version with **two 74HCT245 bus buffers and an ATF1508AS**: with the buffers, the serial logic uses 45 of 64 pins. By estimate the port adds 15 to 20 logic cells, which the ATF1508AS has room for and the ATF1504AS does not. This combination has not been through the fitter.
+**Effect on the CPLD:** the port is included in the fit above.
 
 **Software:** RT-11, RSTS/E and 2.11BSD should all be able to use the port with their own LP11 driver. SIMH models the same registers as its `LPT` device, so each system's printer setup can be tried there before the board exists.
 
@@ -303,17 +301,17 @@ Writing a character clears Ready. The board then sends the character, and sets R
 ### Limits
 
 - **No modem control,** as on the real DLV11-J.
-- **One interrupt per character.** This is fine for a few terminals and a TU58. For many busy lines, DEC's DHV11-type multiplexers are more efficient, but the DC319 can't imitate one. That would be a different, microcontroller-based card.
+- **One interrupt per character.** This is fine for a few terminals and a TU58. For many busy lines, DEC's DHV11-type multiplexers are more efficient, but this design can't imitate one. That would be a different, microcontroller-based card.
 
 ### Checks before layout
 
 - [x] Test the CPU board's second serial port (passed 2026-12-27)
 - [x] Test a TU58 emulator on it (RT-11 boots, reads and writes, 2026-12-27)
-- [ ] Confirm from the DC319 data sheet the character formats it supports, and that it can send a break, which the TU58 uses for start-up
-- [ ] Finish and simulate the CPLD design, then confirm it still fits with locked pins
-- [ ] Check the stock and price of the 84-pin chips; distributor listings disagree on whether the ATF1504AS-10JU84 is still made
-- [ ] Copy the 10-pin connector pinout from the DLV11-J manual
-- [ ] Run the serial logic plus the printer port through the fitter, with the bus buffers and an ATF1508AS
+- [x] Choose the UART: 6402 (2027-01-01)
+- [x] Finish and simulate the CPLD design with the printer port, and confirm that it fits with locked pins (2027-01-01)
+- [x] Copy the 10-pin connector pinout, register bits and interrupt priority from the DLV11-J manual (2027-01-01)
+- [x] Order the 6402s and check the data sheet: CDP6402CE. Timing is fine; the CPLD's control lines to them need pull-ups (2027-01-01)
+- [ ] Get known-good ATF1508AS chips, and test the six pulled ones
 - [ ] Check the strobe, BUSY and acknowledge timing in the ML320 and KX-P2123 manuals
 - [ ] Check the status bits and the 7-bit or 8-bit data width against DEC's LPV11 manual; the bits above come from SIMH, which prints 7 bits
 - [ ] Print a file from RT-11, RSTS/E and 2.11BSD in SIMH, and note whether each sends carriage return and line feed, so the printers' automatic line feed can be set to match
@@ -412,7 +410,7 @@ Each tape holds only 256 KB and the link is slow. It suits moving files, small b
 1. **Start with a program on a Linux PC (working since 2026-12-27).** [tu58em](https://ak6dn.github.io/PDP-11/TU58/tu58em) serves tape images. [tu58fs](https://retrocmp.com/tools/tu58fs/259-tu58fs-overview) can also present a normal directory as an RT-11 or XXDP tape, which makes it an easy way to move files.
 2. **Then build the box:** a microcontroller board with an SD socket, two drive units, and buttons or a small display to choose images.
 
-**Design ready (2026-12-27), not built yet:** firmware, schematics, routed boards with gerbers, a printable case and instructions are in `P:\tu58pico`. Start with its README.
+**Design ready (2026-12-27). The PCBs and enclosure are due the week of 2027-01-04:** firmware, schematics, routed boards with gerbers, a printable case and instructions are in `P:\tu58pico`. Start with its README.
 
 ### Checks before layout
 
@@ -483,7 +481,7 @@ Both are software only. Build and boot them in SIMH first, like the existing RT-
 - [ ] Find out which XXDP tests suit a DCJ11, the memory, and the serial and disk controllers
 - [x] Read the RSX-11M-PLUS licence terms. Mentec's hobbyist licence covers versions up to V3.0, on an emulator only, so it doesn't cover V4.6 or real hardware. Don't publish the image
 - [x] Install RSX-11M-PLUS V4.6 to an RD54 image and boot it in SIMH as an 11/93 (done 2026-12-27)
-- [ ] Boot it on the hardware from the disk card
+- [x] Boot it on the hardware from the disk card (2027-01-01)
 
 ## Optional extras
 
@@ -498,7 +496,7 @@ These are not needed for a complete system, and are not in the order of work.
 
 Each stage ends with a check that must pass before the next one starts.
 
-1. **Finish v1.1-TH.** Check: RT-11 boots from SD and survives repeated writes.
+1. **Finish v1.1-TH.** RT-11, RSTS/E, 2.11BSD and RSX-11M-PLUS all boot and pass their first tests (2027-01-01). Left: a run of many hours, and the cause of the A16-A21 first-read fault.
 2. **Fit an industrial SD card.** Check: the same boot, on the new card.
 3. **Separate the storage driver** in the firmware, still using SD. Check: nothing changes for the PDP-11.
 4. **Prototype USB** with a CH376S module on v1.1-TH. Check: RT-11 boots from a USB stick.
@@ -507,12 +505,12 @@ Each stage ends with a check that must pass before the next one starts.
 7. **Lay out V2-Floppy.** Check: a disk written on it boots, and reads in another machine.
 8. **Emulated tape, then a real tape drive.** Check: a backup restores correctly.
 
-The main risk to the whole plan is stage 1: v1.1-TH has not booted yet, and every V2 board relies on its Q-bus side.
+The main risk to the V2 boards is the A16-A21 first-read fault, because they all rely on the same Q-bus side.
 
 ### Serial and printer
 
 1. **Test a TU58 emulator on the CPU's second serial port.** Done 2026-12-27: RT-11 boots from tape and copies files without errors.
-2. **Finish the CPLD design,** including the printer port. Check: it simulates correctly and fits the ATF1508AS with locked pins.
+2. **Finish the CPLD design,** including the printer port. Done 2027-01-01: it simulates correctly and fits the ATF1508AS with locked pins.
 3. **Lay out the board.** Check: all four lines run terminals at once, and a TU58 emulator works on one of them. Both printers print a long listing without lost characters, and taking the printer off line shows as an error.
 
 ### Ethernet
@@ -536,7 +534,7 @@ These don't depend on each other, except that TU58 boot needs the larger ROM.
 2. **Boot ROM expansion.** The TU58 boot code already works when typed in through ODT, in 84 words. No auto-boot: it still starts from ODT. Check: clock and TU58 boot work, and the old commands still do.
 3. **XXDP image.** Check: it boots on the hardware and the CPU and memory tests pass.
 4. **Terminal.** Check: the font and smooth scroll look right on the Linux PC before any hardware is bought.
-5. **RSX-11M-PLUS image.** Built 2026-12-27, and boots in SIMH. Check: it boots on the hardware.
+5. **RSX-11M-PLUS image.** Done 2027-01-01: it boots on the hardware, and a full disk read shows no disk errors.
 6. **TU58 box.** Check: it passes the same tests as the PC emulator.
 
 ### Slots
@@ -553,7 +551,7 @@ Each extra storage card takes a slot. A second one, such as the floppy card, use
 - [ ] Which floppy drives and disks matter: real RX50 and RX33 disks, or 3.5-inch disks between your own machines?
 - [ ] Is emulated tape enough, or is there a USB tape drive to support?
 - [ ] Are four more serial lines enough?
-- [ ] Should the printer port stay on the serial board, as planned here, or be a small card of its own?
+- [x] Should the printer port stay on the serial board? Yes (2027-01-01)
 - [ ] Is TCP/IP the first goal for Ethernet, as assumed here for now, and under 2.11BSD or RT-11?
 - [ ] Is a Raspberry Pi acceptable for the terminal, given that it takes time to start, or should it be instant-on hardware?
 - [ ] Is Wi-Fi through an external bridge acceptable?
@@ -582,4 +580,4 @@ Figures for v1.1-TH come from its own schematic, PCB, CPLD fitter reports and fi
 - [2.11BSD driver](https://www.tuhs.org/cgi-bin/utree.pl?file=2.11BSD/sys/pdpif/if_qe.c): `if_qe.c`
 - [W5500 datasheet](https://docs.wiznet.io/img/products/w5500/W5500_ds_v110e.pdf): raw mode, memory and supply current
 
-The CH376 datasheet itself could not be opened for this plan. CH376S statements are based on search summaries and the CH375, and must be checked against it before layout. The same goes for the DC319 data sheet, DEC's LPV11 manual and the KX-P2123 manual. The printer strobe timing is a typical value for Centronics ports, not taken from either printer's manual. The DRV11 addresses and vectors come from general knowledge and must be checked against its manual. The notes on Wi-Fi addressing come from general knowledge and were not confirmed from a source.
+The CH376 datasheet itself could not be opened for this plan. CH376S statements are based on search summaries and the CH375, and must be checked against it before layout. The same goes for DEC's LPV11 manual and the KX-P2123 manual. The printer strobe timing is a typical value for Centronics ports, not taken from either printer's manual. The DRV11 addresses and vectors come from general knowledge and must be checked against its manual. The notes on Wi-Fi addressing come from general knowledge and were not confirmed from a source.
